@@ -6,7 +6,15 @@
     <description>A running transmission of half-formed thoughts, sketched before they cool into language. Pages that perform their ideas instead of explaining them.</description>
     <language>en</language>
     <atom:link href="https://rruxandra.github.io/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Tue, 24 Nov 2026 21:46:00 +01:00</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 21:45:00 +01:00</lastBuildDate>
+
+    <item>
+      <title>The Secret of Life: according to my camera roll</title>
+      <link>https://rruxandra.github.io/secret-of-life.html</link>
+      <description>I fed an LLM 8 hours of short videos and seven years of screenshots. It answered with four things — high agency, calm presence, warm human connection, antifragile habits — and a portrait of the person I wished I was.</description>
+      <pubDate>Tue, 01 Dec 2026 21:45:00 +01:00</pubDate>
+      <guid isPermaLink="true">https://rruxandra.github.io/secret-of-life.html</guid>
+    </item>
 
     <item>
       <title>Human Hacks: the quiet miracle of what moves us</title>
