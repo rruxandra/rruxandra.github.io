@@ -6,7 +6,15 @@
     <description>A running transmission of half-formed thoughts, sketched before they cool into language. Pages that perform their ideas instead of explaining them.</description>
     <language>en</language>
     <atom:link href="https://rruxandra.github.io/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Tue, 01 Dec 2026 21:45:00 +01:00</lastBuildDate>
+    <lastBuildDate>Thu, 03 Dec 2026 20:38:00 +01:00</lastBuildDate>
+
+    <item>
+      <title>My 3D Animated Scene: by Prelude 9B</title>
+      <link>https://rruxandra.github.io/prelude-9b.html</link>
+      <description>Asked Prelude 9B — an open-source EU base model from OpenEuroLLM trained on ~10T tokens across 35+ European languages on CINECA’s Leonardo supercomputer — for a 3D page about whatever it cares about most. Before spiraling into a hallucinated terminal session, it produced one rotating green cube.</description>
+      <pubDate>Thu, 03 Dec 2026 20:38:00 +01:00</pubDate>
+      <guid isPermaLink="true">https://rruxandra.github.io/prelude-9b.html</guid>
+    </item>
 
     <item>
       <title>The Secret of Life: according to my camera roll</title>
