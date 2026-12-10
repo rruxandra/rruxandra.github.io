@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydraulic Press</title>
+<meta name="description" content="Drop an image under the press and crush its file size. 100% client-side, zero uploads.">
+<link rel="stylesheet" href="assets/article-fonts.css">
+<style>
+  :root {
+    --bg: #080909;
+    --bone: #ece4d3;
+    --dim: #7b766b;
+    --faint: #3f3c36;
+    --hazard: #f0be2c;
+    --red: #e04836;
+    --green: #69d17b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--bone);
+    font-family: 'Fraunces', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  /* ── Full-Viewport Workshop ─────────────────────── */
+  .workshop {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    background:
+      radial-gradient(65% 55% at 50% 0%, rgba(240, 190, 44, 0.09), transparent 65%),
+      radial-gradient(50% 45% at 50% 62%, rgba(255, 224, 150, 0.055), transparent 70%),
+      radial-gradient(120% 100% at 50% 100%, #050505 0%, #0b0c0d 55%, #070809 100%);
+  }
+
+  .workshop.shaking {
+    animation: shake 0.07s linear infinite;
+  }
+  @keyframes shake {
+    0%   { transform: translate(0, 0); }
+    25%  { transform: translate(-3px, 2px); }
+    50%  { transform: translate(3px, -1.5px); }
+    75%  { transform: translate(-2px, -2px); }
+    100% { transform: translate(2px, 1.5px); }
+  }
+
+  /* Overhead volumetric cone of light */
+  .spotlight {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(820px, 95vw);
+    height: 85vh;
+    background: conic-gradient(
+      from 180deg at 50% 0%,
+      transparent 148deg,
+      rgba(255, 232, 175, 0.055) 172deg,
+      rgba(255, 232, 175, 0.085) 180deg,
+      rgba(255, 232, 175, 0.055) 188deg,
+      transparent 212deg
+    );
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.25s ease;
+  }
+  .workshop.crushing .spotlight { opacity: 1.5; }
+
+  /* Subtle drag-anywhere glow */
+  .workshop.dragover::after {
+    content: "";
+    position: fixed;
+    inset: 14px;
+    border: 2px dashed rgba(240, 190, 44, 0.65);
+    border-radius: 16px;
+    background: rgba(240, 190, 44, 0.04);
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  /* ── Whisper-Quiet Top Bar ──────────────────────── */
+  .topbar {
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    padding: 0.9rem 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.64rem;
+    color: var(--dim);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: rgba(236, 228, 211, 0.72);
+  }
+  .brand-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--hazard);
+    box-shadow: 0 0 8px rgba(240, 190, 44, 0.7);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+  }
+  .top-actions button, .top-actions a {
+    background: none;
+    border: none;
+    color: var(--dim);
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .top-actions button:hover, .top-actions a:hover { color: var(--hazard); }
+  .top-actions button.muted { color: var(--faint); }
+
+  .intro {
+    position: relative;
+    z-index: 20;
+    text-align: center;
+    padding: 0 1.25rem 0.75rem;
+    font-size: clamp(0.88rem, 1.8vw, 1.02rem);
+    color: rgba(236, 228, 211, 0.62);
+    letter-spacing: -0.01em;
+  }
+  .intro strong {
+    color: var(--bone);
+    font-weight: 450;
+  }
+
+  /* ── The Machine Frame (Centerpiece) ────────────── */
+  .rig {
+    position: relative;
+    flex: 1;
+    width: min(760px, 96vw);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 5;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Twin Heavy Guide Pillars */
+  .pillar {
+    position: absolute;
+    top: 38px;
+    bottom: 122px;
+    width: 34px;
+    background: linear-gradient(90deg, #121315 0%, #4b5056 28%, #2e3136 62%, #0e0f11 100%);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid rgba(0, 0, 0, 0.85);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+    z-index: 2;
+  }
+  .pillar.left  { left: 32px; }
+  .pillar.right { right: 32px; }
+  .pillar::before, .pillar::after {
+    content: "";
+    position: absolute;
+    left: -7px;
+    right: -7px;
+    height: 16px;
+    background: linear-gradient(180deg, #4b5056, #1b1d20);
+    border-radius: 3px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
+  }
+  .pillar::before { top: 26px; }
+  .pillar::after  { bottom: -2px; }
+
+  /* Overhead Hydraulic Crown */
+  .crown {
+    position: relative;
+    z-index: 7;
+    width: 100%;
+    height: 62px;
+    background: linear-gradient(180deg, #32363b 0%, #1d1f23 60%, #111214 100%);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-bottom: 3px solid #08090a;
+    border-radius: 10px 10px 4px 4px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+  }
+  .crown::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10px;
+    right: 10px;
+    height: 5px;
+    border-radius: 4px 4px 0 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--hazard) 0px,
+      var(--hazard) 9px,
+      #161719 9px,
+      #161719 18px
+    );
+    opacity: 0.75;
+  }
+
+  .bolts {
+    display: flex;
+    gap: 10px;
+  }
+  .bolt {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #6a7078, #1a1c1f);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.25), 0 1px 2px rgba(0,0,0,0.8);
+  }
+
+  .cylinder-collar {
+    position: absolute;
+    left: 50%;
+    top: 56px;
+    transform: translateX(-50%);
+    width: 136px;
+    height: 28px;
+    background: linear-gradient(90deg, #17191c, #525860 32%, #2f3338 68%, #121315);
+    border-radius: 0 0 10px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: none;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.75);
+    z-index: 8;
+  }
+
+  /* Integrated Analog Gauge (Mounted to Right Pillar) */
+  .gauge-mount {
+    position: absolute;
+    top: 88px;
+    right: 68px;
+    z-index: 9;
+    width: 82px;
+    pointer-events: none;
+  }
+  .gauge-svg {
+    width: 82px;
+    height: 82px;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.75));
+  }
+
+  /* Moving Piston & Ram Platen */
+  .ram {
+    position: absolute;
+    top: 62px;
+    left: 50%;
+    transform: translate(-50%, 0px);
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: transform;
+    pointer-events: none;
+  }
+  .piston {
+    width: 56px;
+    height: 520px;
+    margin-top: -462px;
+    background: linear-gradient(90deg, #4b5057 0%, #e0e5eb 26%, #9aa1a9 54%, #3c4046 82%, #191b1e 100%);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.35), 0 8px 20px rgba(0,0,0,0.6);
+  }
+  .ram-neck {
+    width: 102px;
+    height: 20px;
+    background: linear-gradient(180deg, #43484e, #1d1f23);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 4px 4px 0 0;
+  }
+  .platen {
+    width: min(440px, 72vw);
+    height: 44px;
+    background: linear-gradient(180deg, #40454b 0%, #24272b 58%, #151719 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 4px solid #676d75;
+    border-radius: 5px;
+    box-shadow: 0 20px 38px rgba(0, 0, 0, 0.75);
+    position: relative;
+    overflow: hidden;
+  }
+  .platen::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 7px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--hazard) 0px,
+      var(--hazard) 8px,
+      #161719 8px,
+      #161719 16px
+    );
+    opacity: 0.85;
+  }
+
+  /* ── Specimen Bay (Sitting Directly on Anvil) ───── */
+  .bay {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 4px;
+    z-index: 4;
+    min-height: 0;
+  }
+
+  .drop-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: min(390px, 74vw);
+    height: min(250px, 38vh);
+    margin-bottom: 10px;
+    border: 1.5px dashed rgba(240, 190, 44, 0.28);
+    border-radius: 14px;
+    background: rgba(240, 190, 44, 0.025);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    text-align: center;
+  }
+  .drop-prompt:hover {
+    border-color: rgba(240, 190, 44, 0.7);
+    background: rgba(240, 190, 44, 0.06);
+    transform: translateY(-2px);
+  }
+  .drop-icon {
+    width: 34px;
+    height: 34px;
+    color: var(--hazard);
+    opacity: 0.85;
+    margin-bottom: 0.75rem;
+  }
+  .drop-title {
+    font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--bone);
+  }
+  .sample-btn {
+    margin-top: 0.85rem;
+    background: none;
+    border: 1px solid rgba(236, 228, 211, 0.16);
+    border-radius: 999px;
+    color: var(--dim);
+    font-size: 0.62rem;
+    padding: 0.34rem 0.85rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .sample-btn:hover {
+    border-color: var(--hazard);
+    color: var(--hazard);
+  }
+
+  /* Specimen Image & In-Place Compare Loupe */
+  .specimen {
+    display: none;
+    position: relative;
+    align-items: flex-end;
+    justify-content: center;
+    transform-origin: center bottom;
+    will-change: transform;
+    margin-bottom: 2px;
+  }
+  .specimen.active { display: flex; }
+
+  .specimen-frame {
+    position: relative;
+    line-height: 0;
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.8),
+      0 0 0 1px rgba(255, 255, 255, 0.15);
+    background: repeating-conic-gradient(#1f2022 0% 25%, #151618 0% 50%) 50% / 14px 14px;
+  }
+  .specimen-frame img {
+    display: block;
+    max-width: min(440px, 74vw);
+    max-height: min(340px, 46vh);
+    width: auto;
+    height: auto;
+    pointer-events: none;
+  }
+
+  /* In-place split compare overlay */
+  .compare-layer {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(0 0 0 50%);
+    pointer-events: none;
+  }
+  .specimen.comparing .compare-layer { display: block; }
+  .compare-layer img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .compare-line {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    background: var(--hazard);
+    box-shadow: 0 0 14px rgba(240, 190, 44, 0.9);
+    pointer-events: none;
+  }
+  .specimen.comparing .compare-line { display: block; }
+  .specimen.comparing .specimen-frame { cursor: ew-resize; touch-action: none; }
+  .compare-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--hazard);
+    color: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  }
+
+  .stamp {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    background: var(--green);
+    color: #090b08;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 5px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+    transform: rotate(6deg) scale(0);
+    transition: transform 0.3s cubic-bezier(0.22, 1.45, 0.36, 1);
+    pointer-events: none;
+    z-index: 12;
+  }
+  .stamp.visible { transform: rotate(6deg) scale(1); }
+
+  /* ── Cast-Iron Anvil & Integrated Control Deck ──── */
+  .anvil {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    background: linear-gradient(180deg, #3e4349 0%, #222529 14%, #141618 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 4px solid #6c737c;
+    border-radius: 6px 6px 14px 14px;
+    padding: 0.95rem 1.35rem 1.15rem;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.6), 0 24px 50px rgba(0, 0, 0, 0.8);
+    margin-bottom: 1.1rem;
+  }
+  .anvil-lip {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(460px, 76vw);
+    height: 8px;
+    background: linear-gradient(180deg, #7d858f, #3b4046);
+    border-radius: 3px 3px 0 0;
+  }
+
+  /* Recessed LED Size Strip */
+  .readout-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+    padding: 0.45rem 0.75rem;
+    background: #080909;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 7px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.9);
+  }
+  .led-mass {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: clamp(0.82rem, 2.2vw, 1.02rem);
+    color: var(--green);
+    text-shadow: 0 0 12px rgba(105, 209, 123, 0.35);
+    white-space: nowrap;
+  }
+  .led-mass.busy {
+    color: var(--hazard);
+    text-shadow: 0 0 12px rgba(240, 190, 44, 0.45);
+  }
+  .led-mass .arrow-dim {
+    color: var(--dim);
+    margin: 0 0.45rem;
+  }
+  .led-sub {
+    font-size: 0.62rem;
+    color: var(--dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Single Clean Control Row */
+  .deck {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+  }
+
+  .tonnage-pills {
+    display: inline-flex;
+    background: #0b0c0d;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .pill {
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 0.48rem 0.68rem;
+    font-size: 0.64rem;
+    color: var(--dim);
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .pill:hover { color: var(--bone); }
+  .pill.active {
+    background: #26292d;
+    color: var(--hazard);
+  }
+
+  .crush-btn {
+    flex: 1;
+    min-width: 170px;
+    padding: 0.82rem 1.3rem;
+    border-radius: 9px;
+    border: 1px solid #ffd55a;
+    background: linear-gradient(180deg, #f5c83b 0%, #d99f18 100%);
+    color: #11100c;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #8a6209, 0 10px 26px rgba(240, 190, 44, 0.25);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+  }
+  .crush-btn:hover:not(:disabled) { filter: brightness(1.06); }
+  .crush-btn:active:not(:disabled), .crush-btn.pressed {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #8a6209, 0 4px 12px rgba(240, 190, 44, 0.2);
+  }
+  .crush-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    box-shadow: 0 3px 0 #554213;
+  }
+
+  .deck-right {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .chip-btn {
+    background: #1b1e21;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 8px;
+    padding: 0.56rem 0.8rem;
+    color: var(--bone);
+    font-size: 0.64rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+  }
+  .chip-btn:hover { border-color: var(--hazard); color: var(--hazard); }
+  .chip-btn.active { border-color: var(--hazard); color: var(--hazard); background: rgba(240, 190, 44, 0.12); }
+  .chip-btn.save {
+    background: rgba(105, 209, 123, 0.14);
+    border-color: rgba(105, 209, 123, 0.45);
+    color: var(--green);
+  }
+  .chip-btn.save:hover {
+    background: var(--green);
+    color: #090b08;
+    border-color: var(--green);
+  }
+  .chip-btn.hidden { display: none; }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    pointer-events: none;
+    z-index: 30;
+  }
+
+  #fileInput { display: none; }
+
+  @media (max-width: 640px) {
+    .pillar { width: 20px; }
+    .pillar.left  { left: 10px; }
+    .pillar.right { right: 10px; }
+    .gauge-mount { right: 42px; top: 76px; width: 74px; }
+    .gauge-svg { width: 74px; height: 74px; }
+    .anvil { padding: 0.8rem 0.9rem 0.95rem; }
+    .deck { justify-content: center; }
+    .crush-btn { order: -1; width: 100%; flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="workshop" id="workshop">
+  <div class="spotlight"></div>
+
+  <header class="topbar mono">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Hydraulic Press</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="sfxBtn" aria-pressed="true">SFX ON</button>
+      <a href="index.html">LOG ↗</a>
+    </div>
+  </header>
+
+  <p class="intro">Drop any image under the press and <strong>crush its file size</strong> — 100% in your browser, nothing uploaded.</p>
+
+  <main class="rig" id="rig">
+    <div class="crown">
+      <div class="bolts"><span class="bolt"></span><span class="bolt"></span></div>
+      <div class="bolts"><span class="bolt"></span><span class="bolt"></span></div>
+    </div>
+    <div class="cylinder-collar"></div>
+
+    <div class="pillar left"></div>
+    <div class="pillar right"></div>
+
+    <!-- Analog Tonnage Gauge -->
+    <div class="gauge-mount">
+      <svg class="gauge-svg" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <radialGradient id="dialGrad" cx="50%" cy="42%" r="58%">
+            <stop offset="0%" stop-color="#222528"/>
+            <stop offset="100%" stop-color="#0a0b0c"/>
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="#32363b" stroke="#626870" stroke-width="2"/>
+        <circle cx="50" cy="50" r="40" fill="url(#dialGrad)"/>
+        <path d="M 22 78 A 34 34 0 1 1 78 78" fill="none" stroke="rgba(236,228,211,0.16)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M 76 32 A 34 34 0 0 1 78 78" fill="none" stroke="#e04836" stroke-width="5" stroke-linecap="round" opacity="0.88"/>
+        <text x="50" y="34" text-anchor="middle" fill="#7b766b" font-family="JetBrains Mono, monospace" font-size="8">TONS</text>
+        <text id="gaugeVal" x="50" y="76" text-anchor="middle" fill="#f0be2c" font-family="JetBrains Mono, monospace" font-size="11">0T</text>
+        <g id="needle" transform="rotate(-135 50 50)">
+          <line x1="50" y1="54" x2="50" y2="16" stroke="#f0be2c" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+        <circle cx="50" cy="50" r="5" fill="#d8dde3" stroke="#141517" stroke-width="1.5"/>
+      </svg>
+    </div>
+
+    <!-- Hydraulic Ram -->
+    <div class="ram" id="ram">
+      <div class="piston"></div>
+      <div class="ram-neck"></div>
+      <div class="platen" id="platen"></div>
+    </div>
+
+    <!-- Specimen Bay -->
+    <div class="bay" id="bay">
+      <div class="drop-prompt" id="dropPrompt" tabindex="0" role="button" aria-label="Drop an image">
+        <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m0 0-4-4m4 4 4-4"/>
+          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+        </svg>
+        <div class="drop-title">Drop an image</div>
+        <button type="button" class="sample-btn mono" id="sampleBtn">or try a sample</button>
+      </div>
+
+      <div class="specimen" id="specimen">
+        <div class="specimen-frame" id="specimenFrame">
+          <img id="specimenImg" alt="Specimen">
+          <div class="compare-layer" id="compareLayer">
+            <img id="compareImg" alt="Original">
+          </div>
+          <div class="compare-line" id="compareLine">
+            <div class="compare-knob">⇄</div>
+          </div>
+        </div>
+        <div class="stamp mono" id="stamp">-0%</div>
+      </div>
+    </div>
+
+    <!-- Cast-Iron Anvil & Minimal Deck -->
+    <section class="anvil">
+      <div class="anvil-lip"></div>
+
+      <div class="readout-bar">
+        <div class="led-mass" id="ledMass">READY</div>
+        <div class="led-sub mono" id="ledSub">LOCAL · ZERO UPLOADS</div>
+      </div>
+
+      <div class="deck">
+        <div class="tonnage-pills" id="tonnagePills" role="group" aria-label="Tonnage">
+          <button type="button" class="pill mono" data-mode="low">25T</button>
+          <button type="button" class="pill mono active" data-mode="med">60T</button>
+          <button type="button" class="pill mono" data-mode="max">95T</button>
+        </div>
+
+        <button type="button" class="crush-btn mono" id="crushBtn" disabled>CRUSH</button>
+
+        <div class="deck-right">
+          <button type="button" class="chip-btn mono" id="fmtBtn" title="Toggle WebP / JPEG">WEBP</button>
+          <button type="button" class="chip-btn mono hidden" id="compareBtn">COMPARE</button>
+          <a class="chip-btn save mono hidden" id="saveBtn" download>↓ SAVE</a>
+          <button type="button" class="chip-btn mono hidden" id="clearBtn" title="Clear press">×</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="fxCanvas"></canvas>
+</div>
+
+<input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/avif,image/bmp">
+
+<script>
+(function () {
+  'use strict';
+
+  const workshop      = document.getElementById('workshop');
+  const rig           = document.getElementById('rig');
+  const ram           = document.getElementById('ram');
+  const platen        = document.getElementById('platen');
+  const needle        = document.getElementById('needle');
+  const gaugeVal      = document.getElementById('gaugeVal');
+  const dropPrompt    = document.getElementById('dropPrompt');
+  const sampleBtn     = document.getElementById('sampleBtn');
+  const specimen      = document.getElementById('specimen');
+  const specimenFrame = document.getElementById('specimenFrame');
+  const specimenImg   = document.getElementById('specimenImg');
+  const compareLayer  = document.getElementById('compareLayer');
+  const compareImg    = document.getElementById('compareImg');
+  const compareLine   = document.getElementById('compareLine');
+  const stamp         = document.getElementById('stamp');
+  const ledMass       = document.getElementById('ledMass');
+  const ledSub        = document.getElementById('ledSub');
+  const tonnagePills  = document.getElementById('tonnagePills');
+  const crushBtn      = document.getElementById('crushBtn');
+  const fmtBtn        = document.getElementById('fmtBtn');
+  const compareBtn    = document.getElementById('compareBtn');
+  const saveBtn       = document.getElementById('saveBtn');
+  const clearBtn      = document.getElementById('clearBtn');
+  const sfxBtn        = document.getElementById('sfxBtn');
+  const fileInput     = document.getElementById('fileInput');
+  const fxCanvas      = document.getElementById('fxCanvas');
+  const fxCtx         = fxCanvas.getContext('2d');
+
+  const MODES = {
+    low: { tons: 25, quality: 0.82, maxDim: 4096 },
+    med: { tons: 60, quality: 0.62, maxDim: 2048 },
+    max: { tons: 95, quality: 0.30, maxDim: 1280 }
+  };
+
+  let state = {
+    mode: 'med',
+    format: 'image/webp',
+    sfx: true,
+    crushing: false,
+    comparing: false,
+    passes: 0,
+    srcName: '',
+    srcSize: 0,
+    srcUrl: null,
+    srcImg: null,
+    resUrl: null,
+    resBlob: null
+  };
+
+  function fmtBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1024 * 1024) return (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB';
+    return (b / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function setGauge(tons) {
+    const t = Math.max(0, Math.min(100, tons));
+    const deg = -135 + (t / 100) * 270;
+    needle.setAttribute('transform', 'rotate(' + deg.toFixed(1) + ' 50 50)');
+    gaugeVal.textContent = Math.round(t) + 'T';
+  }
+
+  /* ── Web Audio Hydraulics ───────────────────────── */
+  let audioCtx = null;
+  function getAudio() {
+    if (!state.sfx) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playHum(dur) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    const flt = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+
+    o1.type = 'sawtooth';
+    o1.frequency.setValueAtTime(48, now);
+    o1.frequency.linearRampToValueAtTime(76, now + dur * 0.85);
+    o1.frequency.linearRampToValueAtTime(42, now + dur);
+
+    o2.type = 'triangle';
+    o2.frequency.setValueAtTime(96, now);
+    o2.frequency.linearRampToValueAtTime(152, now + dur * 0.85);
+
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(170, now);
+    flt.frequency.linearRampToValueAtTime(440, now + dur * 0.8);
+
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.12, now + 0.12);
+    g.gain.setValueAtTime(0.12, now + dur - 0.12);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(ctx.destination);
+    o1.start(now); o2.start(now);
+    o1.stop(now + dur + 0.03); o2.stop(now + dur + 0.03);
+  }
+
+  function playImpact() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(135, now);
+    osc.frequency.exponentialRampToValueAtTime(28, now + 0.25);
+    g.gain.setValueAtTime(0.32, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.3);
+  }
+
+  function playHiss() {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const len = Math.floor(ctx.sampleRate * 0.46);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.setValueAtTime(2700, now);
+    flt.frequency.exponentialRampToValueAtTime(950, now + 0.44);
+    flt.Q.value = 1.3;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.13, now + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+    src.connect(flt); flt.connect(g); g.connect(ctx.destination);
+    src.start(now);
+  }
+
+  /* ── Sparks & Steam Canvas ──────────────────────── */
+  let particles = [];
+  let fxRaf = null;
+
+  function resizeFx() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.round(window.innerWidth * dpr);
+    fxCanvas.height = Math.round(window.innerHeight * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeFx();
+  window.addEventListener('resize', resizeFx);
+
+  function spawnBurst(cx, cy, spreadX, power) {
+    const sparks = Math.round(22 + power * 36);
+    for (let i = 0; i < sparks; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      particles.push({
+        kind: 'spark',
+        x: cx + dir * (spreadX * 0.3 + Math.random() * spreadX * 0.65),
+        y: cy + (Math.random() - 0.5) * 10,
+        vx: dir * (3 + Math.random() * (6 + power * 6)),
+        vy: -2 - Math.random() * 5.5,
+        life: 1,
+        decay: 0.02 + Math.random() * 0.024,
+        r: 1.6 + Math.random() * 2.4
+      });
+    }
+    for (let i = 0; i < 24; i++) {
+      const dir = i % 2 === 0 ? 1 : -1;
+      particles.push({
+        kind: 'steam',
+        x: cx + dir * (spreadX * 0.35 + Math.random() * spreadX * 0.7),
+        y: cy + (Math.random() - 0.5) * 12,
+        vx: dir * (1.4 + Math.random() * 3.2),
+        vy: -0.7 - Math.random() * 1.8,
+        life: 1,
+        decay: 0.014 + Math.random() * 0.014,
+        r: 9 + Math.random() * 16
+      });
+    }
+    if (!fxRaf) loopFx();
+  }
+
+  function loopFx() {
+    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+      if (p.kind === 'spark') {
+        p.vy += 0.24;
+        fxCtx.fillStyle = p.life > 0.45
+          ? 'rgba(255, 226, 120, ' + p.life + ')'
+          : 'rgba(235, 102, 38, ' + p.life + ')';
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      } else {
+        p.r += 0.45;
+        p.vx *= 0.96;
+        fxCtx.fillStyle = 'rgba(236, 228, 211, ' + (p.life * 0.14) + ')';
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    fxRaf = particles.length ? requestAnimationFrame(loopFx) : null;
+  }
+
+  /* ── Client-Side Canvas Compressor ──────────────── */
+  function compress(img, modeKey, mime, passIndex) {
+    const m = MODES[modeKey];
+    const q = Math.max(0.08, Math.min(0.95, m.quality * Math.pow(0.74, passIndex)));
+    const maxDim = Math.max(320, Math.round(m.maxDim * Math.pow(0.84, passIndex)));
+
+    let w = img.naturalWidth;
+    let h = img.naturalHeight;
+    if (w > maxDim || h > maxDim) {
+      const s = Math.min(maxDim / w, maxDim / h);
+      w = Math.max(1, Math.round(w * s));
+      h = Math.max(1, Math.round(h * s));
+    }
+
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    if (mime === 'image/jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, w, h);
+
+    return new Promise((resolve, reject) => {
+      c.toBlob(blob => {
+        if (blob) resolve({ blob, w, h });
+        else reject(new Error('toBlob failed'));
+      }, mime, q);
+    });
+  }
+
+  /* ── Specimen Loading ───────────────────────────── */
+  function loadFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    if (state.srcUrl) URL.revokeObjectURL(state.srcUrl);
+    if (state.resUrl) URL.revokeObjectURL(state.resUrl);
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      state.srcName = file.name || 'image.png';
+      state.srcSize = file.size;
+      state.srcUrl = url;
+      state.srcImg = img;
+      state.resUrl = null;
+      state.resBlob = null;
+      state.passes = 0;
+      setComparing(false);
+
+      specimenImg.src = url;
+      compareImg.src = url;
+      dropPrompt.style.display = 'none';
+      specimen.classList.add('active');
+      specimen.style.transform = 'scale(1, 1)';
+      stamp.classList.remove('visible');
+
+      ledMass.classList.remove('busy');
+      ledMass.textContent = fmtBytes(file.size);
+      ledSub.textContent = img.naturalWidth + ' × ' + img.naturalHeight;
+
+      crushBtn.disabled = false;
+      crushBtn.textContent = 'CRUSH';
+      saveBtn.classList.add('hidden');
+      compareBtn.classList.add('hidden');
+      clearBtn.classList.remove('hidden');
+      setGauge(0);
+    };
+    img.src = url;
+  }
+
+  function loadSample() {
+    const c = document.createElement('canvas');
+    c.width = 1600;
+    c.height = 1100;
+    const ctx = c.getContext('2d');
+
+    const sky = ctx.createLinearGradient(0, 0, 0, 760);
+    sky.addColorStop(0, '#0f1829');
+    sky.addColorStop(0.45, '#3b2646');
+    sky.addColorStop(0.78, '#b84b44');
+    sky.addColorStop(1, '#f0b849');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 1600, 1100);
+
+    const sun = ctx.createRadialGradient(1080, 560, 12, 1080, 560, 220);
+    sun.addColorStop(0, '#fff7d6');
+    sun.addColorStop(0.35, 'rgba(255, 200, 90, 0.78)');
+    sun.addColorStop(1, 'rgba(255, 140, 60, 0)');
+    ctx.fillStyle = sun;
+    ctx.beginPath();
+    ctx.arc(1080, 560, 220, 0, Math.PI * 2);
+    ctx.fill();
+
+    [
+      { y: 650, amp: 130, freq: 0.0042, color: '#2b2033', seed: 1.2 },
+      { y: 760, amp: 110, freq: 0.0055, color: '#1b1724', seed: 3.7 },
+      { y: 880, amp: 85,  freq: 0.0075, color: '#0f0f15', seed: 6.4 }
+    ].forEach(l => {
+      ctx.beginPath();
+      ctx.moveTo(0, 1100);
+      for (let x = 0; x <= 1600; x += 12) {
+        const y = l.y - Math.sin(x * l.freq + l.seed) * l.amp - Math.cos(x * l.freq * 2.3 + l.seed) * (l.amp * 0.35);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(1600, 1100);
+      ctx.closePath();
+      ctx.fillStyle = l.color;
+      ctx.fill();
+    });
+
+    for (let i = 0; i < 240; i++) {
+      ctx.fillStyle = 'rgba(255, 248, 225, ' + (0.25 + Math.random() * 0.75) + ')';
+      ctx.fillRect(Math.random() * 1600, Math.random() * 440, 2, 2);
+    }
+    const imgData = ctx.getImageData(0, 0, 1600, 1100);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (Math.random() - 0.5) * 18;
+      d[i] = Math.max(0, Math.min(255, d[i] + n));
+      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    c.toBlob(blob => {
+      loadFile(new File([blob], 'ridge-sample.png', { type: 'image/png' }));
+    }, 'image/png');
+  }
+
+  /* ── Crush Sequence ─────────────────────────────── */
+  async function runCrush() {
+    if (!state.srcImg || state.crushing) return;
+    state.crushing = true;
+    setComparing(false);
+    crushBtn.disabled = true;
+    crushBtn.classList.add('pressed');
+    stamp.classList.remove('visible');
+    workshop.classList.add('crushing');
+    ledMass.classList.add('busy');
+
+    const targetTons = Math.min(100, MODES[state.mode].tons + state.passes * 5);
+
+    // Measure live screen coordinates so platen hits exact specimen top at any viewport size
+    const platenRect = platen.getBoundingClientRect();
+    const specRect   = specimenFrame.getBoundingClientRect();
+    const specH      = Math.max(70, specRect.height);
+    const squish     = 0.34 + (targetTons / 100) * 0.44;
+    const contactY   = Math.max(10, specRect.top - platenRect.bottom);
+    const maxY       = contactY + specH * squish;
+
+    const job = compress(state.srcImg, state.mode, state.format, state.passes);
+    let result = null;
+    job.then(r => { result = r; }).catch(() => {});
+
+    playHum(1.25);
+
+    const descendMs = 1100;
+    const holdMs    = 220;
+    const retractMs = 480;
+    const t0 = performance.now();
+    let hit = false;
+
+    await new Promise(resolve => {
+      function step(now) {
+        const t = Math.min(1, (now - t0) / descendMs);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const y = ease * maxY;
+        ram.style.transform = 'translate(-50%, ' + y.toFixed(1) + 'px)';
+
+        if (y >= contactY) {
+          const cp = Math.min(1, (y - contactY) / Math.max(1, maxY - contactY));
+          const sy = 1 - cp * squish;
+          const sx = 1 + cp * (squish * 0.24);
+          specimen.style.transform = 'scale(' + sx.toFixed(3) + ', ' + sy.toFixed(3) + ')';
+          setGauge(cp * targetTons + (Math.random() - 0.5) * 3 * cp);
+
+          const est = result ? result.blob.size : state.srcSize * (1 - cp * 0.78);
+          ledMass.textContent = fmtBytes(Math.round(state.srcSize - (state.srcSize - est) * cp));
+
+          if (!hit) {
+            hit = true;
+            playImpact();
+            workshop.classList.add('shaking');
+          }
+        } else {
+          setGauge(ease * 12);
+        }
+
+        if (t < 1) requestAnimationFrame(step);
+        else resolve();
+      }
+      requestAnimationFrame(step);
+    });
+
+    result = await job;
+
+    // Sparks & steam at peak crunch
+    const seamY = specRect.top + specH * squish;
+    spawnBurst(specRect.left + specRect.width / 2, seamY, specRect.width * 0.55, targetTons / 100);
+    setGauge(targetTons);
+
+    await new Promise(r => setTimeout(r, holdMs));
+    workshop.classList.remove('shaking', 'crushing');
+    crushBtn.classList.remove('pressed');
+
+    if (state.resUrl) URL.revokeObjectURL(state.resUrl);
+    state.resBlob = result.blob;
+    state.resUrl = URL.createObjectURL(result.blob);
+    state.passes += 1;
+
+    // Display crushed image (compareLayer holds the original)
+    specimenImg.src = state.resUrl;
+    compareImg.src = state.srcUrl;
+
+    playHiss();
+    const r0 = performance.now();
+    await new Promise(resolve => {
+      function step(now) {
+        const t = Math.min(1, (now - r0) / retractMs);
+        const ease = 1 - Math.pow(1 - t, 3);
+        ram.style.transform = 'translate(-50%, ' + (maxY * (1 - ease)).toFixed(1) + 'px)';
+        const rb = 1 - Math.pow(1 - t, 2);
+        const sy = (1 - squish) + squish * rb;
+        const sx = (1 + squish * 0.24) - (squish * 0.24) * rb;
+        specimen.style.transform = 'scale(' + sx.toFixed(3) + ', ' + sy.toFixed(3) + ')';
+        setGauge(targetTons * (1 - ease));
+        if (t < 1) requestAnimationFrame(step);
+        else {
+          ram.style.transform = 'translate(-50%, 0px)';
+          specimen.style.transform = 'scale(1, 1)';
+          setGauge(0);
+          resolve();
+        }
+      }
+      requestAnimationFrame(step);
+    });
+
+    const pct = Math.round(((state.srcSize - result.blob.size) / state.srcSize) * 100);
+    const ext = state.format === 'image/jpeg' ? 'jpg' : 'webp';
+
+    ledMass.classList.remove('busy');
+    ledMass.innerHTML = fmtBytes(state.srcSize) + '<span class="arrow-dim">→</span>' + fmtBytes(result.blob.size);
+    ledSub.textContent = result.w + ' × ' + result.h + ' · ' + ext.toUpperCase();
+
+    stamp.textContent = pct >= 0 ? '-' + pct + '%' : '+' + Math.abs(pct) + '%';
+    stamp.style.background = pct >= 0 ? 'var(--green)' : 'var(--hazard)';
+    stamp.classList.add('visible');
+
+    saveBtn.href = state.resUrl;
+    saveBtn.download = (state.srcName.replace(/\.[^/.]+$/, '') || 'image') + '-crushed.' + ext;
+    saveBtn.classList.remove('hidden');
+    compareBtn.classList.remove('hidden');
+
+    crushBtn.disabled = false;
+    crushBtn.textContent = 'CRUSH AGAIN';
+    state.crushing = false;
+  }
+
+  /* ── In-Place Split Compare ─────────────────────── */
+  function setComparing(on) {
+    state.comparing = on;
+    specimen.classList.toggle('comparing', on);
+    compareBtn.classList.toggle('active', on);
+    if (on) setSplit(50);
+  }
+
+  function setSplit(pct) {
+    const p = Math.max(4, Math.min(96, pct));
+    // Left = Original (compareLayer), Right = Crushed (specimenImg)
+    compareLayer.style.clipPath = 'inset(0 ' + (100 - p) + '% 0 0)';
+    compareLine.style.left = p + '%';
+  }
+
+  let draggingSplit = false;
+  specimenFrame.addEventListener('pointerdown', e => {
+    if (!state.comparing) {
+      if (!state.crushing) fileInput.click();
+      return;
+    }
+    draggingSplit = true;
+    specimenFrame.setPointerCapture(e.pointerId);
+    const r = specimenFrame.getBoundingClientRect();
+    setSplit(((e.clientX - r.left) / r.width) * 100);
+  });
+  specimenFrame.addEventListener('pointermove', e => {
+    if (!draggingSplit) return;
+    const r = specimenFrame.getBoundingClientRect();
+    setSplit(((e.clientX - r.left) / r.width) * 100);
+  });
+  specimenFrame.addEventListener('pointerup', () => { draggingSplit = false; });
+  specimenFrame.addEventListener('pointercancel', () => { draggingSplit = false; });
+
+  /* ── Events ─────────────────────────────────────── */
+  dropPrompt.addEventListener('click', e => {
+    if (e.target === sampleBtn) return;
+    fileInput.click();
+  });
+  sampleBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    loadSample();
+  });
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files && fileInput.files[0]) {
+      loadFile(fileInput.files[0]);
+      fileInput.value = '';
+    }
+  });
+
+  // Drop anywhere on screen
+  let dragDepth = 0;
+  window.addEventListener('dragenter', e => {
+    e.preventDefault();
+    dragDepth++;
+    workshop.classList.add('dragover');
+  });
+  window.addEventListener('dragover', e => e.preventDefault());
+  window.addEventListener('dragleave', () => {
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) workshop.classList.remove('dragover');
+  });
+  window.addEventListener('drop', e => {
+    e.preventDefault();
+    dragDepth = 0;
+    workshop.classList.remove('dragover');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+
+  // Paste anywhere
+  window.addEventListener('paste', e => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith('image/')) {
+        loadFile(items[i].getAsFile());
+        break;
+      }
+    }
+  });
+
+  // Spacebar to crush
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Space' && state.srcImg && !state.crushing) {
+      e.preventDefault();
+      runCrush();
+    }
+  });
+
+  tonnagePills.addEventListener('click', e => {
+    const b = e.target.closest('.pill');
+    if (!b) return;
+    tonnagePills.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    b.classList.add('active');
+    state.mode = b.dataset.mode;
+    state.passes = 0;
+    if (state.srcImg) crushBtn.textContent = 'CRUSH';
+  });
+
+  fmtBtn.addEventListener('click', () => {
+    state.format = state.format === 'image/webp' ? 'image/jpeg' : 'image/webp';
+    fmtBtn.textContent = state.format === 'image/webp' ? 'WEBP' : 'JPG';
+    state.passes = 0;
+    if (state.srcImg) crushBtn.textContent = 'CRUSH';
+  });
+
+  crushBtn.addEventListener('click', runCrush);
+  compareBtn.addEventListener('click', () => setComparing(!state.comparing));
+
+  clearBtn.addEventListener('click', () => {
+    if (state.srcUrl) URL.revokeObjectURL(state.srcUrl);
+    if (state.resUrl) URL.revokeObjectURL(state.resUrl);
+    state.srcImg = null;
+    state.srcUrl = null;
+    state.resUrl = null;
+    state.resBlob = null;
+    state.passes = 0;
+    setComparing(false);
+    specimen.classList.remove('active');
+    dropPrompt.style.display = 'flex';
+    stamp.classList.remove('visible');
+    saveBtn.classList.add('hidden');
+    compareBtn.classList.add('hidden');
+    clearBtn.classList.add('hidden');
+    crushBtn.disabled = true;
+    crushBtn.textContent = 'CRUSH';
+    ledMass.textContent = 'READY';
+    ledSub.textContent = 'LOCAL · ZERO UPLOADS';
+    setGauge(0);
+  });
+
+  sfxBtn.addEventListener('click', () => {
+    state.sfx = !state.sfx;
+    sfxBtn.textContent = state.sfx ? 'SFX ON' : 'SFX OFF';
+    sfxBtn.classList.toggle('muted', !state.sfx);
+    sfxBtn.setAttribute('aria-pressed', String(state.sfx));
+  });
+})();
+</script>
+</body>
+</html>

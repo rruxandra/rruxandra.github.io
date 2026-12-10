@@ -6,7 +6,15 @@
     <description>A running transmission of half-formed thoughts, sketched before they cool into language. Pages that perform their ideas instead of explaining them.</description>
     <language>en</language>
     <atom:link href="https://rruxandra.github.io/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Thu, 03 Dec 2026 20:38:00 +01:00</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 21:47:00 +01:00</lastBuildDate>
+
+    <item>
+      <title>Hydraulic Press: client-side image compressor</title>
+      <link>https://rruxandra.github.io/hydraulic-press.html</link>
+      <description>Drop any image under the press and crush its file size — live tonnage gauge, sparks, procedural hydraulic acoustics, and an in-place before/after loupe. 100% local, zero uploads.</description>
+      <pubDate>Thu, 10 Dec 2026 21:47:00 +01:00</pubDate>
+      <guid isPermaLink="true">https://rruxandra.github.io/hydraulic-press.html</guid>
+    </item>
 
     <item>
       <title>My 3D Animated Scene: by Prelude 9B</title>
