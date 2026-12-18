@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080d">
+<title>Zugunruhe · The Restlessness Before the Leaving</title>
+<meta name="description" content="The restlessness of a bird who has nowhere to go, and knows it must leave anyway.">
+<link rel="stylesheet" href="assets/opto-fonts.css">
+<style>
+  :root {
+    --bg:        #07080d;
+    --ink:       #f0eee8;
+    --ink-dim:   #8a8d9c;
+    --ink-faint: #444754;
+    --warm:      #e6c98f;
+    --dusk:      #c98a6b;
+    --steel:     #8497ad;
+    --rule:      rgba(240,238,232,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6; letter-spacing: -0.011em;
+    overflow-x: hidden; -webkit-font-smoothing: antialiased;
+  }
+  canvas#sky { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+  .shade {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, rgba(7,8,13,0.62) 0%, rgba(7,8,13,0.35) 55%, rgba(7,8,13,0.1) 100%);
+  }
+  .rail { position: fixed; top: 0; right: 0; height: 100vh; width: 1px; background: var(--rule); z-index: 50; }
+  .rail::after { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: var(--p, 0%); background: var(--warm); }
+
+  .meta, .meta-r, .hud, .back {
+    position: fixed; z-index: 50;
+    font-family: 'JetBrains Mono', monospace; text-transform: uppercase;
+  }
+  .meta   { top: 26px; left: 28px; font-size: 11px; letter-spacing: 0.18em; color: var(--ink-dim); }
+  .meta span { color: var(--ink-faint); }
+  .meta-r { top: 26px; right: 38px; font-size: 11px; letter-spacing: 0.18em; color: var(--ink-dim); }
+  .hud {
+    bottom: 22px; right: 38px; font-size: 10px; letter-spacing: 0.16em; color: var(--ink-dim);
+    background: rgba(10,11,16,0.85); border: 1px solid var(--rule); padding: 7px 12px; border-radius: 4px;
+    backdrop-filter: blur(8px);
+  }
+  .hud b { color: var(--ink); font-weight: 500; }
+  .back { bottom: 22px; left: 28px; font-size: 10.5px; letter-spacing: 0.24em; color: var(--ink-faint); text-decoration: none; transition: color .25s; }
+  .back:hover { color: var(--ink); }
+  .back::before { content: "\2190  "; }
+
+  main { position: relative; z-index: 10; }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 6vw; }
+  .kicker { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 28px; }
+  h1 {
+    font-weight: 300;
+    font-size: clamp(48px, 10.5vw, 150px); line-height: 0.98; letter-spacing: -0.03em; color: #fff;
+  }
+  h1 em { font-style: italic; font-weight: 300; color: var(--warm); }
+  .pron { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.2em; color: var(--ink-dim); margin-top: 26px; }
+  .lede { font-size: clamp(17px, 1.8vw, 22px); color: var(--ink-dim); max-width: 520px; margin: 26px auto 0; line-height: 1.55; }
+  .lede em { color: var(--ink); font-style: normal; }
+  .scroll-cue { margin-top: 70px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--ink-faint); animation: bob 2.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(8px); opacity: .5; } }
+
+  /* STAGES */
+  .stage { min-height: 100vh; display: flex; align-items: center; padding: 120px 7vw; }
+  .stage.right { justify-content: flex-end; }
+  .stage.center { justify-content: center; text-align: center; }
+  .stage-inner { max-width: 560px; position: relative; }
+  .stage-inner::before {
+    content: ''; position: absolute; inset: -40px -50px; z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(7,8,13,0.86) 0%, rgba(7,8,13,0.6) 55%, transparent 85%);
+  }
+  .label { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 22px; }
+  .label b { color: var(--warm); font-weight: 500; }
+  .stage p { font-size: clamp(17px, 1.7vw, 21px); line-height: 1.62; color: var(--ink-dim); margin-bottom: 20px; }
+  .stage p em { font-style: normal; color: #fff; border-bottom: 1px solid rgba(230,201,143,.4); }
+  .stage .big {
+    font-size: clamp(26px, 3.6vw, 46px); line-height: 1.22; color: #fff; font-weight: 300; letter-spacing: -0.03em; margin-bottom: 26px;
+  }
+  .stage .big em { border: none; color: var(--warm); font-style: italic; }
+  .quiet { margin-top: 22px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-faint); }
+  a.xref { color: var(--warm); text-decoration: none; border-bottom: 1px solid rgba(230,201,143,.35); }
+  a.xref:hover { color: #fff; }
+
+  .etym { display: flex; gap: 14px; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: .14em; color: var(--ink-dim); margin: 6px 0 26px; flex-wrap: wrap; }
+  .etym b { color: #fff; font-weight: 500; font-size: 22px; letter-spacing: 0; font-family: 'Inter', sans-serif; }
+  .etym i { font-style: normal; color: var(--warm); }
+
+  .catalog { margin: 14px 0 4px; border-top: 1px solid var(--rule); }
+  .catalog .item { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--rule); align-items: baseline; text-align: left; }
+  .catalog .term { font-family: 'JetBrains Mono', monospace; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
+  .catalog .gloss { font-size: clamp(14.5px, 1.4vw, 17px); color: var(--ink-dim); line-height: 1.46; }
+  .catalog .gloss em { font-style: normal; color: #fff; font-weight: 500; }
+
+  .stage-inner > * { opacity: 0; transform: translateY(16px); transition: opacity 1s cubic-bezier(.2,.7,.2,1), transform 1s cubic-bezier(.2,.7,.2,1); }
+  .in-view .stage-inner > *, .in-view.coda-inner > * { opacity: 1; transform: none; }
+  .in-view .stage-inner > *:nth-child(2) { transition-delay: .1s; }
+  .in-view .stage-inner > *:nth-child(3) { transition-delay: .2s; }
+  .in-view .stage-inner > *:nth-child(4) { transition-delay: .3s; }
+  .in-view .stage-inner > *:nth-child(5) { transition-delay: .4s; }
+
+  /* CODA */
+  .coda { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 120px 28px; border-top: 1px solid var(--rule); }
+  .coda-inner { max-width: 680px; position: relative; }
+  .coda-inner::before { content: ''; position: absolute; inset: -80px -90px; z-index: -1; background: radial-gradient(ellipse at center, rgba(7,8,13,.92) 0%, rgba(7,8,13,.6) 55%, transparent 85%); }
+  .coda-inner > * { opacity: 0; transform: translateY(16px); transition: opacity 1.3s cubic-bezier(.2,.7,.2,1), transform 1.3s cubic-bezier(.2,.7,.2,1); }
+  .coda.in-view .coda-inner > * { opacity: 1; transform: none; }
+  .coda.in-view .coda-inner > *:nth-child(2) { transition-delay: .15s; }
+  .coda.in-view .coda-inner > *:nth-child(3) { transition-delay: .3s; }
+  .coda.in-view .coda-inner > *:nth-child(4) { transition-delay: .45s; }
+  .coda.in-view .coda-inner > *:nth-child(5) { transition-delay: .6s; }
+  .coda .mark { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--ink-dim); margin-bottom: 32px; }
+  .coda h2 { font-weight: 300; font-size: clamp(28px, 4.4vw, 56px); line-height: 1.16; letter-spacing: -0.035em; color: #fff; margin-bottom: 28px; }
+  .coda h2 em { font-style: italic; color: var(--warm); }
+  .coda p { font-size: clamp(16.5px, 1.55vw, 20px); color: var(--ink-dim); max-width: 540px; margin: 0 auto; line-height: 1.62; }
+  .coda p em { color: var(--ink); font-style: normal; font-weight: 500; }
+  .coda hr { border: none; width: 36px; height: 1px; background: var(--ink-faint); margin: 42px auto; }
+  .send { font-size: clamp(20px, 2.2vw, 28px); line-height: 1.4; color: var(--ink); }
+  .send em { color: var(--warm); font-weight: 400; }
+  .colophon { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink-faint); margin-top: 30px; }
+  .colophon span { color: var(--ink-dim); }
+
+  @media (max-width: 720px) {
+    .meta { left: 18px; top: 18px; font-size: 10px; } .meta-r { right: 22px; top: 18px; font-size: 10px; }
+    .hud { display: none; } .back { left: 18px; bottom: 14px; }
+    .stage { padding: 90px 6vw; } .stage.right { justify-content: flex-start; }
+    .catalog .item { grid-template-columns: 1fr; gap: .25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue { animation: none; } }
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+<div class="shade"></div>
+<div class="rail"></div>
+
+<div class="meta">an essay <span>·</span> in flight</div>
+<div class="meta-r">№ 40 · 2026.12.18</div>
+<div class="hud" id="hud">BEARING: <b id="hudBearing">—</b> · SEASON: <b id="hudSeason">AUGUST</b></div>
+<a class="back" href="index.html">return to log</a>
+
+<main>
+
+  <section class="hero">
+    <div class="kicker">a feeling I had at the end of august · september</div>
+    <h1>Zugunruhe</h1>
+    <div class="pron">/ˈtsuːɡˌʔʊnʁuːə/ · noun, German</div>
+    <p class="lede">The restlessness of a bird who has <em>nowhere to go</em>, and knows it must leave anyway.</p>
+    <div class="scroll-cue">scroll · follow the flock</div>
+  </section>
+
+  <section class="stage center">
+    <div class="stage-inner">
+      <div class="label">the word <b>· two halves</b></div>
+      <div class="etym"><b>Zug</b><i>+</i><b>Unruhe</b></div>
+      <p>Migration, and unrest. The urge that wakes in a migrating bird at night, <em>before the sky has changed</em>, before any reason is visible. It faces one direction and hums.</p>
+      <div class="quiet">the body knows first</div>
+    </div>
+  </section>
+
+  <section class="stage right">
+    <div class="stage-inner">
+      <div class="label">the confession <b>· end of august, september</b></div>
+      <p>Only that it began quietly at the end of August, and by September I was sure of it, the way you are sure of a change in the air before you can name the season.</p>
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="stage-inner">
+      <div class="label">the coincidence <b>· that wasn't</b></div>
+      <p>Today a stranger's word described it. It sent me back to <a class="xref" href="autumn-telemetry.html">Autumn Telemetry</a>, where my own data had been drawing a line from August on: the light thinning, the heart creeping up, the nights growing thinner.</p>
+      <div class="quiet">the feeling arrived before the evidence</div>
+    </div>
+  </section>
+
+  <section class="coda">
+    <div class="coda-inner">
+      <h2>Coincidences are beautiful.</h2>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('sky');
+  const ctx = canvas.getContext('2d');
+  const hudB = document.getElementById('hudBearing');
+  const hudS = document.getElementById('hudSeason');
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const TAU = Math.PI * 2;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, progress = 0, smooth = 0;
+  const clamp01 = t => t < 0 ? 0 : t > 1 ? 1 : t;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sstep = t => { t = clamp01(t); return t * t * (3 - 2 * t); };
+  const mix = (c1, c2, t) => c1.map((v, i) => Math.round(lerp(v, c2[i], t)));
+
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  addEventListener('resize', resize); resize();
+
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress = max > 0 ? clamp01(scrollY / max) : 0;
+    document.querySelector('.rail').style.setProperty('--p', (progress * 100).toFixed(1) + '%');
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Stars
+  const stars = Array.from({ length: 140 }, () => ({
+    x: Math.random(), y: Math.random() * 0.75, r: 0.4 + Math.random() * 1.2,
+    a: 0.2 + Math.random() * 0.6, s: 0.6 + Math.random() * 2, p: Math.random() * TAU
+  }));
+
+  // Birds: flock arranged as a loose V that swells with scroll
+  const N = 90;
+  const birds = Array.from({ length: N }, (_, i) => {
+    const side = i % 2 ? 1 : -1;
+    const rank = Math.floor(i / 2);
+    return {
+      rank, side,
+      jx: (Math.random() - .5) * 26, jy: (Math.random() - .5) * 26,
+      ph: Math.random() * TAU, sp: 0.8 + Math.random() * 0.5,
+      size: 0.7 + Math.random() * 0.6,
+      lane: Math.random()
+    };
+  });
+
+  function drawBird(x, y, size, flap, alpha, col) {
+    const w = 9 * size, up = Math.sin(flap) * 5 * size;
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = col; ctx.lineWidth = 1.2 * Math.min(1.6, size);
+    ctx.beginPath();
+    ctx.moveTo(x - w, y - up);
+    ctx.quadraticCurveTo(x - w * .4, y - up * .2 - 2 * size, x, y);
+    ctx.quadraticCurveTo(x + w * .4, y - up * .2 - 2 * size, x + w, y - up);
+    ctx.stroke();
+  }
+
+  function frame(now) {
+    const t = now / 1000;
+    smooth += (progress - smooth) * 0.08;
+    const p = smooth;
+
+    // Sky gradient: late-summer dusk -> deep night -> pre-dawn
+    const dusk = sstep(p / 0.18);
+    const dawn = sstep((p - 0.82) / 0.16);
+    let top = mix([30, 22, 48], [5, 6, 12], dusk);
+    let bot = mix([120, 70, 70], [14, 17, 30], dusk);
+    top = mix(top, [14, 18, 34], dawn);
+    bot = mix(bot, [150, 100, 80], dawn);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, `rgb(${top})`); g.addColorStop(1, `rgb(${bot})`);
+    ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // Stars
+    const starAlpha = dusk * (1 - dawn * .85);
+    for (const s of stars) {
+      ctx.globalAlpha = starAlpha * s.a * (0.6 + 0.4 * Math.sin(t * s.s + s.p));
+      ctx.fillStyle = '#f0eee8';
+      ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, TAU); ctx.fill();
+    }
+
+    // Moon, large and slow, crossing the sky with the scroll
+    const mx = lerp(W * 0.18, W * 0.82, p), my = H * (0.3 - Math.sin(p * Math.PI) * 0.16);
+    const moonR = Math.min(W, H) * 0.07;
+    const glow = ctx.createRadialGradient(mx, my, moonR * .6, mx, my, moonR * 4.5);
+    glow.addColorStop(0, 'rgba(230,201,143,0.26)'); glow.addColorStop(1, 'rgba(230,201,143,0)');
+    ctx.globalAlpha = 0.4 + dusk * .6; ctx.fillStyle = glow;
+    ctx.fillRect(mx - moonR * 5, my - moonR * 5, moonR * 10, moonR * 10);
+    ctx.globalAlpha = 0.5 + dusk * .45; ctx.fillStyle = '#efe3c4';
+    ctx.beginPath(); ctx.arc(mx, my, moonR, 0, TAU); ctx.fill();
+
+    // Horizon: layered ridges that sink as the flock climbs away
+    const sink = p * H * 0.12;
+    const ridges = [
+      { y: .78, a: .5, f: 2.1, col: [18, 20, 32] },
+      { y: .86, a: .7, f: 3.4, col: [10, 11, 18] },
+    ];
+    ridges.forEach((r, k) => {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = `rgb(${r.col})`;
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 8) {
+        const u = x / W;
+        const y = H * r.y + sink * (k + 1) * .6 - Math.sin(u * r.f * 3 + k * 2) * 26 * r.a - Math.sin(u * r.f * 9 + k) * 8;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    });
+
+    // Phase B: the flock. Builds from p=.28, streams across, thins at dawn
+    const flockOn = band(p, 0.0, 0.12, 0.86, 0.98);
+    if (flockOn > 0.01) {
+      const spread = lerp(0.6, 1.3, sstep(p / .8));
+      const cx = lerp(W * 1.05, W * -0.05, sstep(p / .9));
+      const cy = lerp(H * 0.62, H * 0.28, sstep(p / .9));
+      const visible = Math.floor(N * (0.15 + 0.85 * sstep(p / .4)));
+      for (let i = 0; i < visible; i++) {
+        const b = birds[i];
+        const bx = cx + b.rank * 16 * spread + b.jx + Math.sin(t * .5 + b.ph) * 4;
+        const by = cy + b.side * b.rank * 7 * spread + b.jy + Math.sin(t * .7 + b.ph) * 5;
+        // birds bank toward the pointer-less south-west
+        const flap = t * (7 + b.sp * 3) + b.ph;
+        const depth = 0.45 + b.lane * 0.55;
+        drawBird(bx, by, b.size * (0.8 + depth * .5), flap, flockOn * depth, 'rgba(240,238,232,1)');
+      }
+      // a few strays crossing the whole sky for depth
+      for (let k = 0; k < 8; k++) {
+        const sx = ((1.1 - ((t * 0.02 + k * .13 + p * .6) % 1.2)) * W);
+        const sy = H * (0.12 + k * 0.06) + Math.sin(t + k) * 8;
+        drawBird(sx, sy, 0.5, t * 6 + k, flockOn * 0.35, 'rgba(230,201,143,1)');
+      }
+    }
+
+    // Lone bird in the final scene: the one who stays, watching the flock go
+    const lone = band(p, 0.84, 0.92, 1.1, 1.2);
+    if (lone > 0.01) {
+      const lx = W * 0.16, ly = H * 0.8 - 6;
+      ctx.globalAlpha = lone; ctx.fillStyle = 'rgba(230,201,143,0.95)';
+      ctx.beginPath(); ctx.ellipse(lx, ly, 8, 5.2, -0.2, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(lx + 8, ly - 4, 3.4, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(230,201,143,.4)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(lx - 26, ly + 6); ctx.lineTo(lx + 22, ly + 6); ctx.stroke();
+    }
+
+    // HUD bearing (an unwavering south)
+    hudB.textContent = '180° S';
+    hudS.textContent = p < .3 ? 'AUGUST' : p < .55 ? 'SEPTEMBER' : p < .85 ? 'OCTOBER' : 'DECEMBER';
+
+    ctx.globalAlpha = 1;
+    if (!reduce || true) requestAnimationFrame(frame);
+  }
+
+  function band(p, a0, a1, b0, b1) {
+    return sstep((p - a0) / (a1 - a0)) * (1 - sstep((p - b0) / (b1 - b0)));
+  }
+
+  requestAnimationFrame(frame);
+
+  const obs = new IntersectionObserver(
+    es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); }),
+    { threshold: 0.25 }
+  );
+  document.querySelectorAll('.stage, .coda').forEach(s => obs.observe(s));
+})();
+</script>
+</body>
+</html>
