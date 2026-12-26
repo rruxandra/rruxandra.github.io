@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>The Planetary Bench — Could Playful Citizen Kits Scale Biology?</title>
+  <meta name="description" content="If intelligence is now abundant and physical verification is the bottleneck, what happens if we turn millions of curious hands—and playful living-cell pods—into biology’s distributed verifier?" />
+  <meta property="og:title" content="The Planetary Bench" />
+  <meta property="og:description" content="What if biology’s living verifier wasn’t a single sterile lab, but millions of curious hands with playful countertop pods?" />
+  <meta property="og:type" content="article" />
+  <link rel="alternate" type="application/rss+xml" title="Signal//log" href="feed.xml" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --ink: #e6edf7;
+      --ink-soft: #b6c2d6;
+      --ink-muted: #7f91ad;
+      --accent: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --rule: rgba(148, 163, 184, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, "Times New Roman", serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      line-height: 1.78;
+    }
+
+    /* Subtle top reading progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--emerald));
+      z-index: 30;
+      transition: width 0.08s linear;
+    }
+
+    /* Back to Signal.log link */
+    .back-link {
+      position: fixed;
+      top: 22px;
+      right: 32px;
+      z-index: 25;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--ink);
+    }
+
+    /* Fixed full-bleed 3D canvas */
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Soft editorial scrim on the left so prose is effortlessly legible */
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        rgba(7, 11, 20, 0.92) 0%,
+        rgba(7, 11, 20, 0.84) 38%,
+        rgba(7, 11, 20, 0.32) 64%,
+        rgba(7, 11, 20, 0.04) 100%
+      );
+    }
+
+    /* Quiet scene caption in bottom-right */
+    #scene-caption {
+      position: fixed;
+      right: 32px;
+      bottom: 26px;
+      z-index: 10;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      text-align: right;
+      max-width: 280px;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    #scene-caption strong {
+      display: block;
+      color: var(--ink-soft);
+      font-weight: 600;
+      margin-bottom: 2px;
+      letter-spacing: 0.08em;
+    }
+
+    /* Essay container */
+    main {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 620px;
+      margin-left: clamp(24px, 7vw, 110px);
+      padding-bottom: 18vh;
+    }
+
+    section.chapter {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12vh 0 10vh;
+    }
+
+    section.hero {
+      min-height: 100vh;
+      padding-top: 14vh;
+    }
+
+    .eyebrow {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 5vw, 54px);
+      font-weight: 400;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+      margin-bottom: 22px;
+    }
+
+    .dek {
+      font-size: 20px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      font-style: italic;
+      margin-bottom: 32px;
+      max-width: 520px;
+    }
+
+    .scroll-cue {
+      margin-top: 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .scroll-cue::before {
+      content: "";
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .section-num {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: clamp(26px, 3.2vw, 34px);
+      font-weight: 400;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: #f8fafc;
+      margin-bottom: 22px;
+    }
+
+    p {
+      font-size: 18px;
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+    }
+
+    p strong {
+      color: #f8fafc;
+      font-weight: 600;
+    }
+
+    p em {
+      color: #dce7f7;
+    }
+
+    blockquote {
+      margin: 28px 0;
+      padding: 6px 0 6px 20px;
+      border-left: 2px solid var(--accent);
+      font-size: 19px;
+      font-style: italic;
+      color: #e2ecf9;
+      line-height: 1.6;
+    }
+
+    .colophon {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+
+    .colophon a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    @media (max-width: 960px) {
+      .scrim {
+        background: linear-gradient(
+          180deg,
+          rgba(7, 11, 20, 0.72) 0%,
+          rgba(7, 11, 20, 0.86) 50%,
+          rgba(7, 11, 20, 0.92) 100%
+        );
+      }
+      main {
+        margin: 0 auto;
+        padding: 0 24px 16vh;
+      }
+      #scene-caption {
+        display: none;
+      }
+      .back-link {
+        top: 16px;
+        right: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="progress-bar"></div>
+  <a class="back-link" href="index.html">&larr; Signal.log</a>
+  <canvas id="scene-canvas"></canvas>
+  <div class="scrim"></div>
+
+  <div id="scene-caption">
+    <strong id="cap-title">The Planetary Bench</strong>
+    <span id="cap-sub">A calm look at distributing biology’s physical verifier.</span>
+  </div>
+
+  <main>
+    <!-- HERO -->
+    <section class="chapter hero" data-scene="0">
+      <div class="eyebrow">After Reading “Biology Is Not Math”</div>
+      <h1>The Planetary Bench</h1>
+      <p class="dek">
+        If intelligence is now abundant and physical verification is the bottleneck,
+        what happens if we turn millions of curious hands—and playful home kits—into
+        biology’s distributed verifier?
+      </p>
+      <div class="scroll-cue">Scroll to read</div>
+    </section>
+
+    <!-- CHAPTER I -->
+    <section class="chapter" data-scene="1">
+      <div class="section-num">I · The Speed Limit</div>
+      <h2>Intelligence Is Fast. Cells Are Not.</h2>
+      <p>
+        In <em>Biology Is Not Math</em>, Bart Kolendowski argues that how fast a field falls to AI
+        is set by its <strong>verifier</strong>. Mathematics fell because Lean checks a proof in
+        seconds. Biology’s verifier is alive: an AI can propose ten thousand hypotheses before lunch,
+        and then everything stops while cells divide on their own schedule.
+      </p>
+      <blockquote>
+        No amount of intelligence on the asking side makes a cell divide faster.
+        When thinking becomes free, physical evidence becomes the scarce resource.
+      </blockquote>
+      <p>
+        Beside you, the crystalline core pulses at software speed while a single solitary bench
+        orbits slowly, bound by nature’s clock.
+      </p>
+    </section>
+
+    <!-- CHAPTER II -->
+    <section class="chapter" data-scene="2">
+      <div class="section-num">II · Playful Distribution</div>
+      <h2>Turn Living Experiments Into Play</h2>
+      <p>
+        If we cannot speed up a single cell’s clock, we can widen the bench. Most people picture
+        a warehouse of liquid-handling robots—but there is another architecture: <strong>distribute
+        the living bench to everyone</strong>.
+      </p>
+      <p>
+        Games like <em>Foldit</em> and <em>Eterna</em> proved people will gladly do real science
+        when it feels like play. Imagine a countertop bio-incubator as common as a 3D printer—a
+        living, scientific Tamagotchi where millions of curious people host real experiments,
+        watch cells divide in real time, and stream live microscopy back to an AI “Desk.”
+      </p>
+    </section>
+
+    <!-- CHAPTER III -->
+    <section class="chapter" data-scene="3">
+      <div class="section-num">III · The Living Pod</div>
+      <h2>How Living Cells Leave the Lab</h2>
+      <p>
+        Abiotic paper strips dodge the slow verifier by removing the cell. To actually confront
+        biology’s living clock, the hardware has to carry <strong>living, dividing cells</strong>
+        safely into ordinary homes: hermetically sealed microfluidic cartridges—part Nespresso pod,
+        part organ-on-a-chip—that click into a countertop incubator handling temperature, nutrients,
+        and automated imaging without a single open pipette.
+      </p>
+      <p>
+        Room-temperature hydrogel shipping keeps cells and tiny organoids viable in the mail;
+        genetic kill switches and auto-sterilizing cartridges keep containment locked down. Each
+        pod still waits days or weeks for cells to divide and drugs to act—but millions of
+        citizen-hosted incubators turn a slow bottleneck into planetary width.
+      </p>
+    </section>
+
+    <!-- CHAPTER IV -->
+    <section class="chapter" data-scene="4">
+      <div class="section-num">IV · Why Not Just Robots?</div>
+      <h2>Where Humans Actually Matter</h2>
+      <p>
+        There is an obvious objection: if a living-cell pod is sealed and automated, why not stack
+        a hundred thousand of them in a robotic warehouse? For standardized screens on generic
+        lab cell lines, <strong>robots win</strong>—no shipping, tighter climate control, cheaper
+        per data point. If a human is just a slow arm clicking in a cartridge, humans aren’t needed.
+      </p>
+      <p>
+        The equation flips the moment people use <strong>their own living cells</strong>—even a
+        tiny finger-prick droplet of blood. One drop carries tens of thousands of fresh white blood
+        cells encoding <em>your</em> exact genome, age, and immune state. Add local soils, water,
+        and personal microbiomes—plus <strong>crowdfunded countertop hardware</strong>, lateral
+        curiosity, and anonymized, user-owned data—and distributed humans supply what no warehouse
+        can hold.
+      </p>
+      <blockquote>
+        Robots excel at testing one generic cell line a million times. Distributed humans are the
+        only way to test a million unique humans’ living cells at once.
+      </blockquote>
+    </section>
+
+    <!-- CHAPTER V -->
+    <section class="chapter" data-scene="5">
+      <div class="section-num">V · Closing the Loop</div>
+      <h2>Feeding the Simulated Cell</h2>
+      <p>
+        Kolendowski’s third path is the one true game-changer: a <strong>simulated cell</strong> that
+        verifies biology as fast as Lean verifies math. Yet even a simulator cannot escape the
+        living bench—it has to be trained and checked against mountains of real cellular behavior.
+      </p>
+      <p>
+        Every verified living-cell trajectory beamed back from a desk or classroom enriches those
+        biological maps. Mathematics ended with a proof too long for any human to read; by making
+        biology’s living verifier playful and shared, we invite millions of people back into discovery.
+      </p>
+
+      <div class="colophon">
+        Sparked by Bart Kolendowski’s
+        <a href="https://bartkolendowski.com/writing/biology-is-not-math.html" target="_blank" rel="noopener">
+          “Biology Is Not Math”
+        </a>.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // ============================================================
+      // ZERO-DEPENDENCY 3D SCROLLYTELLING ENGINE
+      // ============================================================
+      const canvas = document.getElementById("scene-canvas");
+      const ctx = canvas.getContext("2d");
+      const progressBar = document.getElementById("progress-bar");
+      const capTitle = document.getElementById("cap-title");
+      const capSub = document.getElementById("cap-sub");
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      // ---- Scene Choreographies per Chapter ----
+      const SCENES = [
+        {
+          kits: 14,
+          radius: 30,
+          phi: 1.22,
+          rotSpeed: 0.06,
+          cycleSpeed: 0.14,
+          noiseRate: 0.04,
+          wall: 0,
+          coreEnergy: 0.85,
+          pulseRate: 1.5,
+          title: "The Planetary Bench",
+          sub: "A calm look at distributing biology’s physical verifier."
+        },
+        {
+          kits: 1,
+          radius: 23,
+          phi: 1.28,
+          rotSpeed: 0.05,
+          cycleSpeed: 0.10,
+          noiseRate: 0.0,
+          wall: 0,
+          coreEnergy: 1.45,
+          pulseRate: 2.2,
+          title: "I · Fast Desk, Lonely Bench",
+          sub: "AI generates hypotheses in milliseconds while one bench waits on cells."
+        },
+        {
+          kits: 150,
+          radius: 34,
+          phi: 1.14,
+          rotSpeed: 0.08,
+          cycleSpeed: 0.24,
+          noiseRate: 0.06,
+          wall: 0,
+          coreEnergy: 1.0,
+          pulseRate: 14,
+          title: "II · The Playful Swarm",
+          sub: "Pre-portioned kits turn living rooms into parallel citizen benches."
+        },
+        {
+          kits: 190,
+          radius: 29,
+          phi: 1.06,
+          rotSpeed: 0.07,
+          cycleSpeed: 0.30,
+          noiseRate: 0.05,
+          wall: 0,
+          coreEnergy: 1.1,
+          pulseRate: 18,
+          title: "III · Sealed Living-Cell Pods",
+          sub: "Each pod still waits on living cells, while millions run in parallel."
+        },
+        {
+          kits: 165,
+          radius: 31,
+          phi: 1.24,
+          rotSpeed: 0.065,
+          cycleSpeed: 0.22,
+          noiseRate: 0.08,
+          wall: 0,
+          coreEnergy: 1.15,
+          pulseRate: 15,
+          title: "IV · Why Not Just Robots?",
+          sub: "Robots win uniform screens; humans bring crowdfunded scale, local samples, and curiosity."
+        },
+        {
+          kits: 220,
+          radius: 35,
+          phi: 1.02,
+          rotSpeed: 0.09,
+          cycleSpeed: 0.36,
+          noiseRate: 0.03,
+          wall: 0,
+          coreEnergy: 1.5,
+          pulseRate: 24,
+          title: "V · Feeding the Simulated Cell",
+          sub: "Verified citizen evidence converges to train tomorrow’s biological maps."
+        }
+      ];
+
+      let activeSceneIdx = 0;
+
+      const live = {
+        kitsFloat: 14,
+        radius: 30,
+        phi: 1.22,
+        theta: 0.6,
+        rotSpeed: 0.06,
+        cycleSpeed: 0.14,
+        noiseRate: 0.04,
+        wall: 0,
+        coreEnergy: 0.85,
+        pulseRate: 1.5
+      };
+
+      const sections = Array.from(document.querySelectorAll("section.chapter"));
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const idx = Number(entry.target.dataset.scene);
+              if (!Number.isNaN(idx) && idx !== activeSceneIdx) {
+                activeSceneIdx = idx;
+                capTitle.textContent = SCENES[idx].title;
+                capSub.textContent = SCENES[idx].sub;
+              }
+            }
+          });
+        },
+        { threshold: 0.42 }
+      );
+      sections.forEach((s) => observer.observe(s));
+
+      window.addEventListener("scroll", () => {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+        progressBar.style.width = `${pct}%`;
+      }, { passive: true });
+
+      function vec3(x, y, z) { return { x, y, z }; }
+      function sub(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
+      function dot(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+      function cross(a, b) {
+        return {
+          x: a.y * b.z - a.z * b.y,
+          y: a.z * b.x - a.x * b.z,
+          z: a.x * b.y - a.y * b.x
+        };
+      }
+      function norm(v) {
+        const l = Math.hypot(v.x, v.y, v.z) || 1;
+        return { x: v.x / l, y: v.y / l, z: v.z / l };
+      }
+      function rotY(v, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return { x: v.x * c + v.z * s, y: v.y, z: -v.x * s + v.z * c };
+      }
+      function rotX(v, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return { x: v.x, y: v.y * c - v.z * s, z: v.y * s + v.z * c };
+      }
+      function rotZ(v, a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        return { x: v.x * c - v.y * s, y: v.x * s + v.y * c, z: v.z };
+      }
+
+      const cam = {
+        pos: vec3(0, 0, 30),
+        right: vec3(1, 0, 0),
+        up: vec3(0, 1, 0),
+        fwd: vec3(0, 0, -1),
+        fovScale: 600,
+        centerX: W * 0.68,
+        centerY: H * 0.5
+      };
+
+      function updateCamera() {
+        cam.pos = {
+          x: live.radius * Math.sin(live.phi) * Math.cos(live.theta),
+          y: live.radius * Math.cos(live.phi),
+          z: live.radius * Math.sin(live.phi) * Math.sin(live.theta)
+        };
+        cam.fwd = norm({ x: -cam.pos.x, y: -cam.pos.y, z: -cam.pos.z });
+        cam.right = norm(cross(cam.fwd, { x: 0, y: 1, z: 0 }));
+        cam.up = cross(cam.right, cam.fwd);
+        cam.fovScale = Math.min(W, H) * 0.92;
+        cam.centerX = W > 960 ? W * 0.69 : W * 0.5;
+        cam.centerY = H * 0.5;
+      }
+
+      function project(p) {
+        const rel = sub(p, cam.pos);
+        const cx = dot(rel, cam.right);
+        const cy = dot(rel, cam.up);
+        const cz = dot(rel, cam.fwd);
+        if (cz <= 0.4) return null;
+        const scale = cam.fovScale / cz;
+        return {
+          x: cam.centerX + cx * scale,
+          y: cam.centerY - cy * scale,
+          z: cz,
+          scale
+        };
+      }
+
+      const PHI = (1 + Math.sqrt(5)) / 2;
+      const icoVerts = [
+        [-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0],
+        [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI],
+        [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1]
+      ].map(([x, y, z]) => norm({ x, y, z }));
+
+      const icoFaces = [
+        [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+        [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+        [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+        [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+      ];
+
+      const stars = [];
+      for (let i = 0; i < 360; i++) {
+        const r = 55 + Math.random() * 80;
+        const t = Math.random() * Math.PI * 2;
+        const p = Math.acos(2 * Math.random() - 1);
+        stars.push({
+          pos: {
+            x: r * Math.sin(p) * Math.cos(t),
+            y: r * Math.cos(p),
+            z: r * Math.sin(p) * Math.sin(t)
+          },
+          size: 0.6 + Math.random() * 1.2,
+          alpha: 0.16 + Math.random() * 0.45
+        });
+      }
+
+      const MAX_KITS = 220;
+      const kits = [];
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < MAX_KITS; i++) {
+        let basePos;
+        if (i === 0) {
+          basePos = { x: 11.5, y: 0.8, z: 0 };
+        } else {
+          const y = 1 - (i / (MAX_KITS - 1)) * 2;
+          const r = Math.sqrt(1 - y * y);
+          const theta = goldenAngle * i;
+          const shellR = 12.6 + (i % 3) * 0.45;
+          basePos = {
+            x: Math.cos(theta) * r * shellR,
+            y: y * shellR,
+            z: Math.sin(theta) * r * shellR
+          };
+        }
+        kits.push({
+          id: i,
+          basePos,
+          worldPos: vec3(0, 0, 0),
+          phase: Math.random(),
+          status: "incubating",
+          visibility: i < 14 ? 1 : 0
+        });
+      }
+
+      const MAX_PULSES = 85;
+      const pulses = [];
+      for (let i = 0; i < MAX_PULSES; i++) {
+        pulses.push({
+          active: false,
+          t: 0,
+          speed: 0.75,
+          start: vec3(0, 0, 0),
+          ctrl: vec3(0, 0, 0),
+          end: vec3(0, 0, 0),
+          rgb: [56, 189, 248],
+          trail: []
+        });
+      }
+
+      function spawnPulse(kitPos, outbound, rgb) {
+        const p = pulses.find((item) => !item.active);
+        if (!p) return;
+        p.active = true;
+        p.t = 0;
+        p.speed = outbound ? 0.78 + Math.random() * 0.35 : 0.68 + Math.random() * 0.32;
+        p.rgb = rgb;
+        p.trail = [];
+        if (outbound) {
+          p.start = vec3(0, 0, 0);
+          p.end = { ...kitPos };
+        } else {
+          p.start = { ...kitPos };
+          p.end = vec3(0, 0, 0);
+        }
+        const mid = {
+          x: (p.start.x + p.end.x) * 0.5,
+          y: (p.start.y + p.end.y) * 0.5,
+          z: (p.start.z + p.end.z) * 0.5
+        };
+        const jitter = norm({
+          x: Math.random() - 0.5,
+          y: Math.random() - 0.5,
+          z: Math.random() - 0.5
+        });
+        p.ctrl = {
+          x: mid.x + jitter.x * 3.2,
+          y: mid.y + jitter.y * 3.2,
+          z: mid.z + jitter.z * 3.2
+        };
+      }
+
+      function drawWireSphere(radius, latCount, lonCount, rotAngle, colorStr, lineWidth) {
+        ctx.strokeStyle = colorStr;
+        ctx.lineWidth = lineWidth;
+
+        for (let i = 1; i < latCount; i++) {
+          const lat = (i / latCount) * Math.PI - Math.PI / 2;
+          const r = Math.cos(lat) * radius;
+          const y = Math.sin(lat) * radius;
+          ctx.beginPath();
+          let started = false;
+          for (let j = 0; j <= 36; j++) {
+            const lon = (j / 36) * Math.PI * 2 + rotAngle;
+            const p = project({ x: Math.cos(lon) * r, y, z: Math.sin(lon) * r });
+            if (!p) { started = false; continue; }
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        }
+
+        for (let j = 0; j < lonCount; j++) {
+          const lon = (j / lonCount) * Math.PI * 2 + rotAngle;
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i <= 28; i++) {
+            const lat = (i / 28) * Math.PI - Math.PI / 2;
+            const p = project({
+              x: Math.cos(lat) * Math.cos(lon) * radius,
+              y: Math.sin(lat) * radius,
+              z: Math.cos(lat) * Math.sin(lon) * radius
+            });
+            if (!p) { started = false; continue; }
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function drawOrbitRing(radius, tiltX, tiltZ, rotYAngle, colorStr) {
+        ctx.strokeStyle = colorStr;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= 60; i++) {
+          const a = (i / 60) * Math.PI * 2;
+          let pt = { x: Math.cos(a) * radius, y: 0, z: Math.sin(a) * radius };
+          pt = rotX(pt, tiltX);
+          pt = rotZ(pt, tiltZ);
+          pt = rotY(pt, rotYAngle);
+          const p = project(pt);
+          if (!p) { started = false; continue; }
+          if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+
+      function drawCore(elapsed) {
+        const pulse = 1 + Math.sin(elapsed * 6.5 * live.coreEnergy) * 0.045;
+        const coreR = 2.6 * pulse;
+
+        const cProj = project(vec3(0, 0, 0));
+        if (cProj) {
+          const haloR = Math.max(24, 6.8 * cProj.scale);
+          const grad = ctx.createRadialGradient(cProj.x, cProj.y, haloR * 0.08, cProj.x, cProj.y, haloR);
+          grad.addColorStop(0, `rgba(56, 189, 248, ${(0.34 * live.coreEnergy).toFixed(3)})`);
+          grad.addColorStop(0.5, "rgba(14, 165, 233, 0.1)");
+          grad.addColorStop(1, "rgba(14, 165, 233, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cProj.x, cProj.y, haloR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        drawOrbitRing(4.0, 0.48 + Math.sin(elapsed * 0.7) * 0.25, 0.2, elapsed * 0.9 * live.coreEnergy, "rgba(56, 189, 248, 0.42)");
+        drawOrbitRing(4.7, -0.95, 0.55, -elapsed * 0.7 * live.coreEnergy, "rgba(52, 211, 153, 0.3)");
+
+        const verts = icoVerts.map((v) => {
+          let p = rotY(v, elapsed * 0.75 * live.coreEnergy);
+          p = rotX(p, elapsed * 0.35 * live.coreEnergy);
+          return { x: p.x * coreR, y: p.y * coreR, z: p.z * coreR };
+        });
+
+        const lightDir = norm({ x: 0.6, y: 0.8, z: 0.5 });
+
+        const faces = icoFaces.map(([a, b, c]) => {
+          const va = verts[a], vb = verts[b], vc = verts[c];
+          const pa = project(va), pb = project(vb), pc = project(vc);
+          if (!pa || !pb || !pc) return null;
+          const n = norm(cross(sub(vb, va), sub(vc, va)));
+          const center = {
+            x: (va.x + vb.x + vc.x) / 3,
+            y: (va.y + vb.y + vc.y) / 3,
+            z: (va.z + vb.z + vc.z) / 3
+          };
+          if (dot(n, norm(sub(cam.pos, center))) < -0.05) return null;
+          return {
+            pa, pb, pc,
+            z: (pa.z + pb.z + pc.z) / 3,
+            lit: Math.max(0.18, dot(n, lightDir))
+          };
+        }).filter(Boolean).sort((a, b) => b.z - a.z);
+
+        for (const f of faces) {
+          const r = Math.round(16 + f.lit * 56);
+          const g = Math.round(118 + f.lit * 102);
+          const b = Math.round(195 + f.lit * 58);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.86)`;
+          ctx.strokeStyle = "rgba(186, 230, 253, 0.48)";
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(f.pa.x, f.pa.y);
+          ctx.lineTo(f.pb.x, f.pb.y);
+          ctx.lineTo(f.pc.x, f.pc.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      let lastTime = performance.now();
+      let elapsed = 0;
+      let pulseAcc = 0;
+
+      function frame(now) {
+        requestAnimationFrame(frame);
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        elapsed += dt;
+
+        const target = SCENES[activeSceneIdx];
+        const ease = Math.min(1, dt * 2.4);
+        live.kitsFloat += (target.kits - live.kitsFloat) * ease;
+        live.radius += (target.radius - live.radius) * ease;
+        live.phi += (target.phi - live.phi) * ease;
+        live.rotSpeed += (target.rotSpeed - live.rotSpeed) * ease;
+        live.cycleSpeed += (target.cycleSpeed - live.cycleSpeed) * ease;
+        live.noiseRate += (target.noiseRate - live.noiseRate) * ease;
+        live.wall += (target.wall - live.wall) * ease;
+        live.coreEnergy += (target.coreEnergy - live.coreEnergy) * ease;
+        live.pulseRate += (target.pulseRate - live.pulseRate) * ease;
+
+        live.theta += dt * live.rotSpeed;
+        updateCamera();
+
+        ctx.clearRect(0, 0, W, H);
+
+        for (const s of stars) {
+          const p = project(s.pos);
+          if (!p) continue;
+          ctx.fillStyle = `rgba(148, 163, 184, ${s.alpha})`;
+          ctx.fillRect(p.x, p.y, s.size, s.size);
+        }
+
+        const globeRot = elapsed * 0.04;
+        const globeOpacity = Math.min(0.11, (live.kitsFloat / 120) * 0.11);
+        if (globeOpacity > 0.005) {
+          drawWireSphere(12.5, 6, 12, globeRot, `rgba(56, 189, 248, ${globeOpacity.toFixed(3)})`, 0.75);
+        }
+
+        const activeKits = Math.max(1, Math.round(live.kitsFloat));
+        const renderItems = [];
+
+        for (let i = 0; i < MAX_KITS; i++) {
+          const kit = kits[i];
+          const shouldShow = i < activeKits ? 1 : 0;
+          kit.visibility += (shouldShow - kit.visibility) * Math.min(1, dt * 3.5);
+          if (kit.visibility < 0.02) continue;
+
+          kit.worldPos = rotY(kit.basePos, globeRot);
+          kit.phase += dt * live.cycleSpeed;
+          if (kit.phase >= 1) {
+            kit.phase = 0;
+            const isNoisy = Math.random() < live.noiseRate;
+            kit.status = isNoisy ? "noisy" : "verified";
+            if (shouldShow) {
+              spawnPulse(kit.worldPos, false, isNoisy ? [251, 113, 133] : [52, 211, 153]);
+            }
+          } else if (kit.status !== "incubating" && kit.phase > 0.28) {
+            kit.status = "incubating";
+          }
+
+          const p = project(kit.worldPos);
+          if (p) renderItems.push({ type: "kit", z: p.z, kit, p });
+        }
+
+        pulseAcc += dt * live.pulseRate;
+        while (pulseAcc >= 1) {
+          pulseAcc -= 1;
+          const idx = Math.floor(Math.random() * activeKits);
+          spawnPulse(kits[idx].worldPos, true, [56, 189, 248]);
+        }
+
+        for (const pulse of pulses) {
+          if (!pulse.active) continue;
+          pulse.t += dt * pulse.speed;
+          if (pulse.t >= 1) {
+            pulse.active = false;
+            continue;
+          }
+          const t = pulse.t;
+          const inv = 1 - t;
+          const pos = {
+            x: inv * inv * pulse.start.x + 2 * inv * t * pulse.ctrl.x + t * t * pulse.end.x,
+            y: inv * inv * pulse.start.y + 2 * inv * t * pulse.ctrl.y + t * t * pulse.end.y,
+            z: inv * inv * pulse.start.z + 2 * inv * t * pulse.ctrl.z + t * t * pulse.end.z
+          };
+          const p = project(pos);
+          if (p) {
+            pulse.trail.push({ x: p.x, y: p.y });
+            if (pulse.trail.length > 7) pulse.trail.shift();
+            renderItems.push({ type: "pulse", z: p.z, pulse, p });
+          }
+        }
+
+        const coreProj = project(vec3(0, 0, 0));
+        if (coreProj) renderItems.push({ type: "core", z: coreProj.z });
+
+        renderItems.sort((a, b) => b.z - a.z);
+
+        for (const item of renderItems) {
+          if (item.type === "core") {
+            drawCore(elapsed);
+          } else if (item.type === "pulse") {
+            const { pulse, p } = item;
+            const [r, g, b] = pulse.rgb;
+            if (pulse.trail.length > 1) {
+              ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.42)`;
+              ctx.lineWidth = Math.max(1.1, 0.13 * p.scale);
+              ctx.beginPath();
+              ctx.moveTo(pulse.trail[0].x, pulse.trail[0].y);
+              for (let k = 1; k < pulse.trail.length; k++) {
+                ctx.lineTo(pulse.trail[k].x, pulse.trail[k].y);
+              }
+              ctx.stroke();
+            }
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.92)`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, Math.max(1.8, 0.16 * p.scale), 0, Math.PI * 2);
+            ctx.fill();
+          } else if (item.type === "kit") {
+            const { kit, p } = item;
+            const vis = kit.visibility;
+            const depthFade = Math.max(0.26, Math.min(1, 1.35 - p.z / (live.radius * 1.9))) * vis;
+            const isSolo = activeKits === 1 && kit.id === 0;
+            const rPod = Math.max(2.4, (isSolo ? 0.62 : 0.31) * p.scale) * (0.4 + 0.6 * vis);
+
+            let rgb = [165, 215, 190];
+            if (kit.status === "noisy") {
+              rgb = [251, 113, 133];
+            } else if (kit.status === "verified") {
+              rgb = [52, 211, 153];
+            } else {
+              rgb = [251, 191, 36];
+            }
+
+            const auraR = rPod * 2.8;
+            const grad = ctx.createRadialGradient(p.x, p.y, rPod * 0.2, p.x, p.y, auraR);
+            grad.addColorStop(0, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.58 * depthFade).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, auraR, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(15, 23, 42, ${(0.88 * depthFade).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rPod * 1.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.95 * depthFade).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, rPod * 0.76, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (rPod > 4.2) {
+              ctx.strokeStyle = `rgba(255, 255, 255, ${(0.52 * depthFade).toFixed(3)})`;
+              ctx.lineWidth = 1.15;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, rPod * 1.38, -Math.PI / 2, -Math.PI / 2 + kit.phase * Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
