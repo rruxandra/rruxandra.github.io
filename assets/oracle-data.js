@@ -44,6 +44,18 @@ Return ONLY valid JSON matching this schema:
   // Ordered from most capable to least capable (Artificial Analysis Intelligence Index v5 / Arena)
   models: [
     {
+      id: "claude-opus-5-6",
+      name: "Claude Opus 5.6",
+      shortName: "Claude Opus 5.6",
+      lab: "Anthropic",
+      lineage: "anthropic",
+      region: "US",
+      weights: "Closed",
+      effort: "High",
+      accent: "#e58865",
+      note: "Dec 2026 flagship · Frontier reasoning & agentic coding"
+    },
+    {
       id: "claude-fable-5-2",
       name: "Claude Fable 5.2",
       shortName: "Claude Fable",
@@ -208,6 +220,80 @@ Return ONLY valid JSON matching this schema:
       sealedDate: "2026-11-21",
       promptVersion: "v1.0",
       predictions: [
+        // ── Claude Opus 5.6 (2026-12-26) ───────────────────────────
+        {
+          modelId: "claude-opus-5-6",
+          date: "2026-12-26",
+          scope: "CH",
+          horizon: "1Y",
+          prediction: "In autumn 2027, SECO adds software developers to its list of occupations with at least 5% unemployment, alongside bartenders and security guards. From January 2028, every developer opening must go to the RAV first, so job seekers registered there see it five working days before you do.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "claude-opus-5-6",
+          date: "2026-12-26",
+          scope: "CH",
+          horizon: "3Y",
+          prediction: "By 2029, net immigration falls below 40,000 a year, about half the 2025 level, as AI stops Swiss firms hiring abroad and achieves what the rejected 10-million initiative could not. Zurich asking rents drop two years running, and pay on new developer contracts drops 15% with them.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "claude-opus-5-6",
+          date: "2026-12-26",
+          scope: "CH",
+          horizon: "10Y",
+          prediction: "By 2036, with Beznau closed and the EU electricity deal voted down, a dry, windless February forces Bern to activate its OSTRAL power-rationing plan for the first time. Non-essential EV trips are banned, data centres get quotas, and 'hosted in Switzerland' goes from selling point to outage risk.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "claude-opus-5-6",
+          date: "2026-12-26",
+          scope: "CH",
+          horizon: "20Y",
+          prediction: "By 2046, with a million residents over 80 and no nurses left to recruit abroad, the compulsory citizens' service that 84% of voters rejected in 2025 becomes law: ten days of elder care a year for everyone aged 20 to 60, C-permit holders included. Refuse and you pay 3% of your income, like today's Wehrpflichtersatz.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "claude-opus-5-6",
+          date: "2026-12-26",
+          scope: "WORLD",
+          horizon: "1Y",
+          prediction: "The AI bubble bursts in 2027: the Nasdaq falls 40% from its peak and takes a third of your equity-heavy pillar 3a with it. Developer layoffs accelerate instead of easing, because failed AI companies dump computing power so cheaply that coding agents become almost free.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "claude-opus-5-6",
+          date: "2026-12-26",
+          scope: "WORLD",
+          horizon: "3Y",
+          prediction: "By 2029, a Chinese customs 'quarantine' of Taiwan cuts off advanced chips, and AI computing power is rationed like petrol in 1973. For 18 months human developers are cheaper than AI agents again: freelance rates jump 50%, and a new laptop takes half a year to arrive.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "claude-opus-5-6",
+          date: "2026-12-26",
+          scope: "WORLD",
+          horizon: "10Y",
+          prediction: "By 2036, after a heatwave and blackout kill more than 100,000 people in one week, an India-led coalition starts spraying sulphur into the stratosphere without UN approval. The sky over your home turns visibly paler, solar panels yield less, and every hailstorm or lost harvest becomes a diplomatic dispute.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "claude-opus-5-6",
+          date: "2026-12-26",
+          scope: "WORLD",
+          horizon: "20Y",
+          prediction: "By 2046, an approved therapy slows ageing enough that a healthy 60-year-old can expect to live past 100. Rich countries respond by abolishing guaranteed lifelong pensions, so yours becomes a pot of money that can run out.",
+          status: "sealed",
+          comment: ""
+        },
+
         // ── Claude Fable 5.2 (2026-11-21) ──────────────────────────
         {
           modelId: "claude-fable-5-2",
