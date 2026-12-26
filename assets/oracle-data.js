@@ -56,6 +56,18 @@ Return ONLY valid JSON matching this schema:
       note: "Dec 2026 flagship · Frontier reasoning & agentic coding"
     },
     {
+      id: "gpt-6-3-astra",
+      name: "GPT-6.3 Astra",
+      shortName: "GPT-6.3",
+      lab: "OpenAI",
+      lineage: "openai",
+      region: "US",
+      weights: "Closed",
+      effort: "High",
+      accent: "#b8f22c",
+      note: "Dec 2026 flagship · Scientific & multi-step synthesis"
+    },
+    {
       id: "claude-fable-5-2",
       name: "Claude Fable 5.2",
       shortName: "Claude Fable",
@@ -290,6 +302,80 @@ Return ONLY valid JSON matching this schema:
           scope: "WORLD",
           horizon: "20Y",
           prediction: "By 2046, an approved therapy slows ageing enough that a healthy 60-year-old can expect to live past 100. Rich countries respond by abolishing guaranteed lifelong pensions, so yours becomes a pot of money that can run out.",
+          status: "sealed",
+          comment: ""
+        },
+
+        // ── GPT-6.3 Astra (2026-12-26) ─────────────────────────────
+        {
+          modelId: "gpt-6-3-astra",
+          date: "2026-12-26",
+          scope: "CH",
+          horizon: "1Y",
+          prediction: "Swiss software-development job advertisements will fall at least 25% in 2027, while Zürich asking rents rise at least 5%—AI will weaken your salary leverage without easing your housing bill.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "gpt-6-3-astra",
+          date: "2026-12-26",
+          scope: "CH",
+          horizon: "3Y",
+          prediction: "By December 2029, FINMA will require systemically important banks to demonstrate that critical services can operate for 72 hours without their largest US cloud or AI supplier. Building executable fallback systems—not merely writing cloud-exit plans—will become a premium Swiss engineering specialty.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "gpt-6-3-astra",
+          date: "2026-12-26",
+          scope: "CH",
+          horizon: "10Y",
+          prediction: "By December 2036, Zürich and Geneva will require existing rental homes to provide at least one room that stays below 28°C during heatwaves. Landlords will face mandatory cooling retrofits: a habitable summer bedroom will become an enforceable obligation, not your portable-air-conditioner problem.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "gpt-6-3-astra",
+          date: "2026-12-26",
+          scope: "CH",
+          horizon: "20Y",
+          prediction: "By December 2046, Swiss voters will have raised the AHV reference retirement age to 70 while preserving the 13th annual pension payment. Automation will remove most routine coding, not the extra five years before eligibility for an unreduced state pension.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "gpt-6-3-astra",
+          date: "2026-12-26",
+          scope: "WORLD",
+          horizon: "1Y",
+          prediction: "By December 2027, US restrictions will force at least one of AWS, Azure or Google Cloud to remove a leading Chinese model family from its general commercial catalogue, including European regions. Hosting your application in Switzerland will not protect it from a politically forced model migration.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "gpt-6-3-astra",
+          date: "2026-12-26",
+          scope: "WORLD",
+          horizon: "3Y",
+          prediction: "By December 2029, at least two major developer platforms will require government-ID-backed verification to publish executable packages or deploy autonomous agents. Your side project will remain publicly pseudonymous, but its publisher will no longer be anonymous to the platform.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "gpt-6-3-astra",
+          date: "2026-12-26",
+          scope: "WORLD",
+          horizon: "10Y",
+          prediction: "By December 2036, robots mass-produced for ageing societies will be rentable in Switzerland for under CHF300 per month in 2026 purchasing power, handling laundry, dishes and simple meals without routine remote human control. A household subscription will buy back at least ten hours of your week.",
+          status: "sealed",
+          comment: ""
+        },
+        {
+          modelId: "gpt-6-3-astra",
+          date: "2026-12-26",
+          scope: "WORLD",
+          horizon: "20Y",
+          prediction: "By December 2046, more than half of European households will pay primarily for guaranteed peak electrical capacity rather than annual kilowatt-hours, with solar-rich midday electricity included at no extra charge. The same pricing will reach Switzerland: running heating, cooking and charging simultaneously will matter more to your bill than total consumption.",
           status: "sealed",
           comment: ""
         },
