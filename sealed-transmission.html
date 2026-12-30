@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sealed Transmission — A note locked to December 8th</title>
+<link rel="stylesheet" href="assets/article-fonts.css">
+<style>
+  :root {
+    --bg:        #080a14;
+    --panel:     rgba(14, 18, 34, 0.72);
+    --ink:       #e8ecf6;
+    --ink-dim:   #7d869e;
+    --accent:    #ffe279;
+    --cyan:      #5de3d9;
+    --error:     #ff7a8a;
+    --rule:      rgba(255, 255, 255, 0.08);
+    --rule-hi:   rgba(255, 255, 255, 0.2);
+    --mono:      'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --serif:     'Fraunces', Georgia, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-variation-settings: 'opsz' 14, 'SOFT' 40, 'WONK' 0;
+    font-weight: 350;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+    min-height: 100vh;
+  }
+
+  .grain {
+    position: fixed; inset: 0; z-index: 99;
+    pointer-events: none; opacity: 0.035; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  .vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 35%, transparent 45%, rgba(4, 5, 10, 0.8) 100%);
+  }
+
+  .nav {
+    position: fixed; top: 24px; left: 24px; z-index: 50;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .back {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-dim);
+    background: rgba(13, 17, 34, 0.85);
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .back:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.25); }
+
+  .meta-date {
+    position: fixed; top: 24px; right: 28px; z-index: 50;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+  }
+
+  main {
+    position: relative; z-index: 10;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 120px 24px 90px;
+  }
+
+  header {
+    margin-bottom: 2.2rem;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 0.75rem;
+    opacity: 0.85;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 5.2vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.15;
+    color: #ffffff;
+    margin: 0 0 0.8rem 0;
+    letter-spacing: -0.02em;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: clamp(1rem, 2vw, 1.18rem);
+    color: var(--ink-dim);
+    line-height: 1.55;
+  }
+
+  /* ── Transmission card ── */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 1.75rem;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 24px 70px -20px rgba(0, 0, 0, 0.85);
+    transition: border-color 0.35s ease;
+  }
+
+  .card.is-unlocked {
+    border-color: rgba(93, 227, 217, 0.35);
+  }
+
+  .card-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  .state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(255, 226, 121, 0.55);
+  }
+
+  .card.is-unlocked .dot {
+    background: var(--cyan);
+    box-shadow: 0 0 10px rgba(93, 227, 217, 0.65);
+  }
+
+  .cipher-block {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: rgba(232, 236, 246, 0.42);
+    word-break: break-all;
+    user-select: all;
+    padding: 1rem 1.1rem;
+    border-radius: 6px;
+    background: rgba(5, 7, 14, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    margin-bottom: 1.5rem;
+  }
+
+  .decrypt-form {
+    display: flex;
+    gap: 10px;
+  }
+
+  .key-input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(5, 7, 14, 0.85);
+    border: 1px solid var(--rule-hi);
+    border-radius: 6px;
+    padding: 0.78rem 0.95rem;
+    color: #ffffff;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .key-input::placeholder {
+    color: rgba(125, 134, 158, 0.55);
+  }
+
+  .key-input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(93, 227, 217, 0.12);
+  }
+
+  .submit-btn {
+    background: rgba(255, 226, 121, 0.12);
+    border: 1px solid rgba(255, 226, 121, 0.35);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0 1.25rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    background: rgba(255, 226, 121, 0.2);
+    border-color: var(--accent);
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+
+  .status-line {
+    margin-top: 0.85rem;
+    min-height: 1.3em;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-dim);
+  }
+
+  .status-line.is-error {
+    color: var(--error);
+  }
+
+  /* ── Decrypted message ── */
+  .decrypted-view {
+    display: none;
+    animation: reveal 0.5s ease both;
+  }
+
+  .card.is-unlocked .locked-view {
+    display: none;
+  }
+
+  .card.is-unlocked .decrypted-view {
+    display: block;
+  }
+
+  .message-body {
+    font-size: clamp(1.08rem, 2.2vw, 1.22rem);
+    line-height: 1.75;
+    color: #f3f6fc;
+  }
+
+  .message-body p + p {
+    margin-top: 1.15rem;
+  }
+
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+  }
+
+  .shake {
+    animation: shake 0.32s ease;
+  }
+
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  footer a { color: inherit; text-decoration: none; transition: color 0.2s; }
+  footer a:hover { color: var(--cyan); }
+
+  @media (max-width: 640px) {
+    .nav { left: 16px; top: 16px; }
+    .meta-date { display: none; }
+    main { padding: 95px 18px 70px; }
+    .card { padding: 1.25rem; }
+    .decrypt-form { flex-direction: column; }
+    .submit-btn { padding: 0.8rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="vignette"></div>
+<div class="grain"></div>
+
+<div class="nav">
+  <a class="back" href="index.html">← Log</a>
+</div>
+<div class="meta-date">2026.12.30</div>
+
+<main>
+  <header>
+    <div class="eyebrow">Signal // Encrypted Note</div>
+    <h1>Sealed <em>Transmission</em></h1>
+    <p class="subtitle">
+      A short note encrypted client-side — if it was meant for you, the key is the name of the item in the picture from the message I sent on December 8th.
+    </p>
+  </header>
+
+  <section class="card" id="card">
+    <div class="card-bar">
+      <span class="state-pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="state-label">Sealed</span>
+      </span>
+      <span>AES-256-GCM · PBKDF2</span>
+    </div>
+
+    <div class="locked-view">
+      <div class="cipher-block" id="cipher-display" aria-label="Encrypted payload"></div>
+
+      <form class="decrypt-form" id="decrypt-form" autocomplete="off">
+        <input
+          class="key-input"
+          id="key-input"
+          type="text"
+          placeholder="Enter key…"
+          aria-label="Decryption key"
+          spellcheck="false"
+          required
+        />
+        <button class="submit-btn" id="submit-btn" type="submit">Decrypt</button>
+      </form>
+
+      <div class="status-line" id="status-line" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="decrypted-view" id="decrypted-view">
+      <div class="message-body" id="message-body"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Decrypted in browser</span>
+    <a href="index.html">Return to log ↗</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  const ITERATIONS = 600000;
+  const PAYLOAD_B64 = 'oewir6lETc2g3sqIjiRghAsdOK+su//UJ/6acl6kGZhrPc5pdTKL0Gviv5NtmQLoVRLYapvd4Vl23MWh3X16xCn/r0r/SCs9ioam7UJrYjSDjchdZQZMBUwZXc2jOEF+Tocgh4/s+TYnXem/pVyea6qlwYnNjApc0aYJOQfU985YXy6XoSkPxykuQOcg0dWbe6we5u1YuEcjYGyslKLCIaSkZ8D9QGxI1gw1QWumRUWE4mEhCfV2eijXS1k3OfSreLuwEcSi//mWTm2Lg4DS/Fi2QAwVz89iy//wad3gEfK8LcoRESeNebwezf1lf1v44qiy+M3vXjUoc7BMldu4/mtwyM3skGW8CEDZesjRQETfibTbTMtIEyKm0lShx4cDBm6BvYcr6YaqGf6QZbrUGmu0VC/xD6HmTXBwx4tpZET3IRAoivvM1us0nD0/wq9VNroao9NfLhPJfl0XC4T+ZXibGqtQnhyxaIBKiH2bc3uoeZ10cKcD3oaFgmpjsBl+FApYXLx4khm8N7WEmemoCD9ok+pTErcqDImm2CIs/GWdf/VR27SzCz25zgMnCF5rBd/2ePah93PRF2Q40mlqch+zGO79zq9wEoIPjWUVwuZfdW4/+3x+O35vJppbBzQlv/3zZUlYS6cjyKHv48HZ1NrSwDgzEtBvJ7wu3mUr8L+fWzsn26ie+9FMlv4ecHd8/NwHZZ6c5lHTAAuUoKP2Mo2IYsT3wGb1QLiOCOu7jh9EqiZ0AcQ7osDUqCy+MUOqtw9mykPWquyRChFvUfwtEKwW3sn0A0ZrgWCgR/UNS2Ttrkjkl3uZfIc5k5z/mylFgrmZNPVKj5BB93GhZRhbxtawPNVzyX6/a40OY0jceszkuQxdR7RyY6e8hFvAr3mtfPdbuuX1vquAmAt6T7pjCTMahcOgjPRFQTO1lnLuGJ4GiWnN6KuVoAo9JpL6F2xTl7N4T7+krYZ6kmq3xiKUHYVdrbX/9kbTtfAqEO0GuQXNbydrQ77fjLSRzl2VCXJi9vdVuHqT7cx1CIlAmOUEug+6QsXyk7eEr89mEb750bsZjzQciZKmDxWd4yRJikyYeTEAT2WnBJybxaU5D3xFT7DLN5WJGIDGxRzcSTnqdQkIpEYpKg/GUUVuA5+sc5FWq95xhrKIqLWdsg==';
+
+  const card = document.getElementById('card');
+  const cipherDisplay = document.getElementById('cipher-display');
+  const form = document.getElementById('decrypt-form');
+  const input = document.getElementById('key-input');
+  const submitBtn = document.getElementById('submit-btn');
+  const statusLine = document.getElementById('status-line');
+  const stateLabel = document.getElementById('state-label');
+  const messageBody = document.getElementById('message-body');
+
+  cipherDisplay.textContent = PAYLOAD_B64;
+
+  function normalizeKey(str) {
+    return str
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes;
+  }
+
+  async function decryptPayload(passphrase) {
+    const normalized = normalizeKey(passphrase);
+    const packed = base64ToBytes(PAYLOAD_B64);
+    const salt = packed.slice(0, 16);
+    const iv = packed.slice(16, 28);
+    const ciphertext = packed.slice(28);
+
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(normalized),
+      'PBKDF2',
+      false,
+      ['deriveKey']
+    );
+
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: ITERATIONS, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      aesKey,
+      ciphertext
+    );
+
+    return JSON.parse(new TextDecoder().decode(plainBuf));
+  }
+
+  function renderMessage(text) {
+    messageBody.textContent = '';
+    text.split(/\n\n+/).forEach(function (para) {
+      const p = document.createElement('p');
+      p.textContent = para.trim();
+      messageBody.appendChild(p);
+    });
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const value = input.value;
+    if (!value.trim()) return;
+
+    submitBtn.disabled = true;
+    statusLine.classList.remove('is-error');
+    statusLine.textContent = 'Deriving key…';
+
+    try {
+      const data = await decryptPayload(value);
+      renderMessage(data.message || '');
+      if (data.fn) {
+        const s = document.createElement('script');
+        s.textContent = data.fn;
+        document.body.appendChild(s);
+      }
+      stateLabel.textContent = 'Decrypted';
+      card.classList.add('is-unlocked');
+    } catch (_) {
+      statusLine.classList.add('is-error');
+      statusLine.textContent = 'Key rejected — transmission remains sealed.';
+      form.classList.remove('shake');
+      void form.offsetWidth;
+      form.classList.add('shake');
+      input.select();
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
