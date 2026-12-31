@@ -6,7 +6,15 @@
     <description>A running transmission of half-formed thoughts, sketched before they cool into language. Pages that perform their ideas instead of explaining them.</description>
     <language>en</language>
     <atom:link href="https://rruxandra.github.io/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sat, 26 Dec 2026 23:26:00 +01:00</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 20:38:00 +01:00</lastBuildDate>
+
+    <item>
+      <title>Sealed Transmission: an encrypted note</title>
+      <link>https://rruxandra.github.io/sealed-transmission.html</link>
+      <description>A short message encrypted client-side.</description>
+      <pubDate>Wed, 30 Dec 2026 20:38:00 +01:00</pubDate>
+      <guid isPermaLink="true">https://rruxandra.github.io/sealed-transmission.html</guid>
+    </item>
 
     <item>
       <title>The Planetary Bench: playful living-cell verification</title>
